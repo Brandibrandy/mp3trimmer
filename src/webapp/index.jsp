@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MP3 Trimmer - Cut Your Audio Files Online</title>
+    <title>MP3 Trimmer Cut Your Audio Files Online</title>
     <style>
         * {
             margin: 0;
@@ -20,7 +20,7 @@
             justify-content: center;
             align-items: center;
             padding: 20px;
-        }
+        } 
 
         .container {
             background: white;
