@@ -3,9 +3,43 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MP3 Trimmer - Professional Audio Cutter</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Professional MP3 Trimmer - Cut your audio files with precision. Free, fast, and secure online audio cutter.">
+    <meta name="keywords" content="MP3 trimmer, audio cutter, trim MP3, online audio editor">
+    <meta name="author" content="MP3 Trimmer">
+    <meta property="og:title" content="MP3 Trimmer - Professional Audio Cutter">
+    <meta property="og:description" content="Cut your MP3 files with precision. Free and easy to use.">
+    <meta property="og:type" content="website">
+    <title>MP3 Trimmer | Professional Audio Cutter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --dark: #0f172a;
+            --gray-800: #1e293b;
+            --gray-600: #475569;
+            --gray-400: #94a3b8;
+            --gray-100: #f1f5f9;
+            --white: #ffffff;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -13,45 +47,594 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            position: relative;
+            color: var(--dark);
             overflow-x: hidden;
+            position: relative;
         }
 
-        /* Animated background bubbles */
+        /* Animated background */
         body::before {
             content: '';
             position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
+            right: 0;
+            bottom: 0;
             background: 
-                radial-gradient(circle at 20% 80%, rgba(255,255,255,0.1) 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 0%, transparent 50%);
+                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255,255,255,0.08) 0%, transparent 50%);
             pointer-events: none;
+            animation: float 20s ease-in-out infinite;
         }
 
-        .container {
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, 1%) rotate(1deg); }
+            66% { transform: translate(-1%, 2%) rotate(-1deg); }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo i {
+            background: none;
+            -webkit-background-clip: unset;
+            background-clip: unset;
+            color: var(--primary);
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--gray-600);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Main container */
+        .main-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Hero section */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #e0e7ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.9);
+            max-width: 600px;
+            margin: 0 auto;
+            animation: fadeInUp 0.6s ease 0.1s backwards;
+        }
+
+        /* Main card */
+        .main-card {
             background: rgba(255, 255, 255, 0.98);
-            border-radius: 30px;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
-            padding: 40px;
-            max-width: 700px;
-            width: 100%;
-            animation: fadeInUp 0.6s ease-out;
             backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            box-shadow: var(--shadow-2xl);
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease 0.2s backwards;
             transition: transform 0.3s ease;
         }
 
-        .container:hover {
+        .main-card:hover {
             transform: translateY(-5px);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 2rem;
+            text-align: center;
+            color: white;
+        }
+
+        .card-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-header p {
+            opacity: 0.9;
+        }
+
+        .card-body {
+            padding: 2.5rem;
+        }
+
+        /* Upload area - Enhanced */
+        .upload-area {
+            border: 2px dashed var(--primary);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(99,102,241,0.1) 0%, transparent 100%);
+            transition: width 0.6s, height 0.6s;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .upload-area:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-dark);
+            background: linear-gradient(135deg, #f0f4ff 0%, #ffffff 100%);
+            transform: scale(1.02);
+        }
+
+        .upload-area.drag-over {
+            border-color: var(--primary-dark);
+            background: linear-gradient(135deg, #e0e8ff 0%, #f5f7ff 100%);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            animation: floatIcon 3s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .upload-hint {
+            color: var(--gray-400);
+            font-size: 0.85rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* File info card */
+        .file-info-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: none;
+            border-left: 4px solid var(--primary);
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .file-info-card.show {
+            display: block;
+        }
+
+        .file-detail {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .file-detail i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: var(--dark);
+            word-break: break-all;
+        }
+
+        .duration-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Trim controls - Enhanced */
+        .trim-panel {
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+
+        .trim-panel.show {
+            display: block;
+        }
+
+        .time-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .time-input-wrapper {
+            background: var(--gray-100);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            transition: all 0.3s;
+        }
+
+        .time-input-wrapper:focus-within {
+            background: white;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+
+        .time-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            margin-bottom: 0.75rem;
+        }
+
+        .time-label i {
+            color: var(--primary);
+        }
+
+        .time-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-400);
+            border-radius: 0.5rem;
+            font-size: 1.1rem;
+            font-family: monospace;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .time-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+
+        /* Buttons - Modern */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 3rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-primary:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99,102,241,0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--error) 0%, #dc2626 100%);
+        }
+
+        /* Progress section */
+        .progress-section {
+            display: none;
+            margin-top: 1.5rem;
+        }
+
+        .progress-section.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .progress-bar-wrapper {
+            background: var(--gray-100);
+            border-radius: 3rem;
+            height: 3rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Result section */
+        .result-section {
+            display: none;
+            margin-top: 1.5rem;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            background: white;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 300px;
+            animation: slideInRight 0.3s ease;
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--error);
+        }
+
+        .toast.info {
+            border-left: 4px solid var(--primary);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast.fade-out {
+            animation: slideOutRight 0.3s ease forwards;
+        }
+
+        @keyframes slideOutRight {
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        /* Features grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+            animation: fadeInUp 0.6s ease backwards;
+        }
+
+        .feature-card:nth-child(1) { animation-delay: 0.3s; }
+        .feature-card:nth-child(2) { animation-delay: 0.4s; }
+        .feature-card:nth-child(3) { animation-delay: 0.5s; }
+        .feature-card:nth-child(4) { animation-delay: 0.6s; }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .feature-desc {
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            color: rgba(255,255,255,0.8);
         }
 
         @keyframes fadeInUp {
@@ -65,474 +648,183 @@
             }
         }
 
-        h1 {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            text-align: center;
-            margin-bottom: 10px;
-            font-size: 2.5em;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
-        .subtitle {
-            text-align: center;
-            color: #888;
-            margin-bottom: 30px;
-            font-size: 1em;
-        }
-
-        .upload-area {
-            border: 3px dashed #667eea;
-            border-radius: 20px;
-            padding: 50px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-bottom: 20px;
-            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .upload-area::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            background: radial-gradient(circle, rgba(102,126,234,0.1) 0%, transparent 100%);
-            transition: width 0.6s, height 0.6s;
-            transform: translate(-50%, -50%);
-            border-radius: 50%;
-        }
-
-        .upload-area:hover::before {
-            width: 300px;
-            height: 300px;
-        }
-
-        .upload-area:hover {
-            border-color: #764ba2;
-            background: linear-gradient(135deg, #f0f2ff 0%, #ffffff 100%);
-            transform: scale(1.02);
-        }
-
-        .upload-area.drag-over {
-            border-color: #764ba2;
-            background: linear-gradient(135deg, #e8ebff 0%, #f5f5ff 100%);
-            transform: scale(1.02);
-        }
-
-        .upload-icon {
-            font-size: 64px;
-            margin-bottom: 15px;
-            animation: bounce 2s infinite;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        .upload-text {
-            color: #667eea;
-            font-size: 1.2em;
-            font-weight: 500;
-        }
-
-        .upload-hint {
-            color: #999;
-            font-size: 0.85em;
-            margin-top: 10px;
-        }
-
-        .file-info {
-            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 20px;
-            display: none;
-            border-left: 4px solid #667eea;
-            animation: slideInRight 0.4s ease;
-        }
-
-        @keyframes slideInRight {
-            from {
-                opacity: 0;
-                transform: translateX(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        .file-info.show {
-            display: block;
-        }
-
-        .file-name {
-            font-weight: bold;
-            color: #333;
-            font-size: 1.1em;
-            word-break: break-all;
-        }
-
-        .file-duration {
-            color: #667eea;
-            font-size: 0.9em;
-            margin-top: 8px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .trim-controls {
-            display: none;
-            animation: slideInRight 0.4s ease;
-        }
-
-        .trim-controls.show {
-            display: block;
-        }
-
-        .time-input-group {
-            display: flex;
-            gap: 20px;
-            margin-bottom: 25px;
-        }
-
-        .time-input {
-            flex: 1;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #555;
-            font-weight: 600;
-            font-size: 0.9em;
-        }
-
-        input[type="text"] {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            font-size: 1.1em;
-            transition: all 0.3s;
-            font-family: monospace;
-            font-weight: bold;
-        }
-
-        input[type="text"]:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
-        }
-
-        .time-hint {
-            font-size: 0.75em;
-            color: #aaa;
-            margin-top: 5px;
-        }
-
-        button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 14px 30px;
-            border-radius: 50px;
-            font-size: 1.1em;
-            cursor: pointer;
-            transition: all 0.3s;
-            width: 100%;
-            font-weight: bold;
-            position: relative;
-            overflow: hidden;
-        }
-
-        button::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            background: rgba(255,255,255,0.3);
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
-        }
-
-        button:hover::before {
-            width: 300px;
-            height: 300px;
-        }
-
-        button:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(102,126,234,0.4);
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .progress-container {
-            display: none;
-            margin-top: 25px;
-        }
-
-        .progress-container.show {
-            display: block;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 40px;
-            background: #f0f0f0;
-            border-radius: 50px;
-            overflow: hidden;
-            position: relative;
-            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-            width: 0%;
-            transition: width 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 0.9em;
-            font-weight: bold;
-            animation: shimmer 1s infinite;
-        }
-
-        @keyframes shimmer {
-            0% { background-position: -100% 0; }
-            100% { background-position: 100% 0; }
-        }
-
-        .result-area {
-            display: none;
-            margin-top: 25px;
-            text-align: center;
-            animation: fadeInUp 0.4s ease;
-        }
-
-        .result-area.show {
-            display: block;
-        }
-
-        .download-btn {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            margin-bottom: 12px;
-        }
-
-        .clear-btn {
-            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-        }
-
-        .error-message {
-            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
-            color: #721c24;
-            padding: 12px;
-            border-radius: 10px;
-            margin-top: 15px;
-            display: none;
-            border-left: 4px solid #dc3545;
-            animation: shake 0.5s ease;
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
-
-        .error-message.show {
-            display: block;
-        }
-
-        .success-message {
-            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
-            color: #155724;
-            padding: 12px;
-            border-radius: 10px;
-            margin-top: 15px;
-            display: none;
-            border-left: 4px solid #28a745;
-            animation: slideInRight 0.4s ease;
-        }
-
-        .success-message.show {
-            display: block;
-        }
-
-        .button-group {
-            display: flex;
-            gap: 12px;
-            margin-top: 15px;
-        }
-
-        .waveform-placeholder {
-            background: linear-gradient(135deg, #e0e0e0 0%, #f0f0f0 100%);
-            height: 60px;
-            border-radius: 30px;
-            margin: 20px 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            overflow: hidden;
-        }
-
-        .wave-bar {
-            width: 4px;
-            height: 30px;
-            background: #667eea;
-            border-radius: 2px;
-            animation: wave 1s infinite ease-in-out;
-        }
-
-        @keyframes wave {
-            0%, 100% { height: 30px; }
-            50% { height: 60px; }
-        }
-
-        .feature-badges {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 25px;
-            padding-top: 20px;
-            border-top: 1px solid #e0e0e0;
-        }
-
-        .badge {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            color: #666;
-            font-size: 0.8em;
-        }
-
-        @media (max-width: 600px) {
-            .container {
-                padding: 25px;
-            }
-            
-            .time-input-group {
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-container {
                 flex-direction: column;
-                gap: 15px;
+                gap: 1rem;
             }
             
-            h1 {
-                font-size: 1.8em;
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .card-body {
+                padding: 1.5rem;
+            }
+            
+            .time-controls {
+                grid-template-columns: 1fr;
+                gap: 1rem;
             }
             
             .upload-area {
-                padding: 30px;
+                padding: 2rem;
             }
             
-            .feature-badges {
-                flex-wrap: wrap;
-                gap: 10px;
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .toast {
+                min-width: auto;
+                width: calc(100vw - 2rem);
             }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>
-            <span>🎵</span>
-            MP3 Trimmer
-            <span>✂️</span>
-        </h1>
-        <div class="subtitle">Professional audio cutter - Trim your MP3 files instantly</div>
 
-        <!-- Waveform Animation -->
-        <div class="waveform-placeholder" id="waveform">
-            <div class="wave-bar" style="animation-delay: 0s"></div>
-            <div class="wave-bar" style="animation-delay: 0.1s"></div>
-            <div class="wave-bar" style="animation-delay: 0.2s"></div>
-            <div class="wave-bar" style="animation-delay: 0.3s"></div>
-            <div class="wave-bar" style="animation-delay: 0.4s"></div>
-            <div class="wave-bar" style="animation-delay: 0.5s"></div>
-            <div class="wave-bar" style="animation-delay: 0.6s"></div>
-            <div class="wave-bar" style="animation-delay: 0.7s"></div>
-            <div class="wave-bar" style="animation-delay: 0.8s"></div>
-            <div class="wave-bar" style="animation-delay: 0.9s"></div>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-cut"></i>
+                <span>MP3 Trimmer</span>
+            </div>
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How it works</a>
+                <a href="#faq">FAQ</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="main-wrapper">
+        <!-- Hero Section -->
+        <div class="hero" id="home">
+            <h1>Trim Your MP3 Files<br>With Precision</h1>
+            <p>Professional audio cutter - Fast, secure, and completely free</p>
         </div>
 
-        <!-- Upload Area -->
-        <div class="upload-area" id="uploadArea">
-            <div class="upload-icon">🎤</div>
-            <div class="upload-text">Click or drag & drop MP3 file here</div>
-            <div class="upload-hint">Supports MP3 up to 50MB</div>
-            <input type="file" id="fileInput" accept=".mp3,audio/mpeg" style="display: none;">
-        </div>
-
-        <!-- File Info -->
-        <div class="file-info" id="fileInfo">
-            <div class="file-name" id="fileName"></div>
-            <div class="file-duration" id="fileDuration"></div>
-        </div>
-
-        <!-- Trim Controls -->
-        <div class="trim-controls" id="trimControls">
-            <div class="time-input-group">
-                <div class="time-input">
-                    <label>⏱️ Start Time</label>
-                    <input type="text" id="startTime" placeholder="MM:SS" value="00:00">
-                    <div class="time-hint">Example: 01:30 (1 minute 30 seconds)</div>
+        <!-- Main Card -->
+        <div class="main-card">
+            <div class="card-header">
+                <h2><i class="fas fa-scissors"></i> Audio Trimmer</h2>
+                <p>Cut your MP3 files in seconds</p>
+            </div>
+            <div class="card-body">
+                <!-- Upload Area -->
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text">Click or drag & drop your MP3 file</div>
+                    <div class="upload-hint">Maximum file size: 50MB · MP3 format only</div>
+                    <input type="file" id="fileInput" accept=".mp3,audio/mpeg" style="display: none;">
                 </div>
-                <div class="time-input">
-                    <label>⏲️ End Time</label>
-                    <input type="text" id="endTime" placeholder="MM:SS">
-                    <div class="time-hint">Leave empty for end of file</div>
+
+                <!-- File Info -->
+                <div class="file-info-card" id="fileInfo">
+                    <div class="file-detail">
+                        <i class="fas fa-music"></i>
+                        <span class="file-name" id="fileName"></span>
+                    </div>
+                    <div class="duration-badge">
+                        <i class="far fa-clock"></i>
+                        <span id="fileDuration"></span>
+                    </div>
+                </div>
+
+                <!-- Trim Panel -->
+                <div class="trim-panel" id="trimPanel">
+                    <div class="time-controls">
+                        <div class="time-input-wrapper">
+                            <div class="time-label">
+                                <i class="fas fa-play-circle"></i>
+                                <span>Start Time</span>
+                            </div>
+                            <input type="text" class="time-input" id="startTime" placeholder="MM:SS" value="00:00">
+                            <small style="color: #888; font-size: 0.75rem;">Example: 01:30</small>
+                        </div>
+                        <div class="time-input-wrapper">
+                            <div class="time-label">
+                                <i class="fas fa-stop-circle"></i>
+                                <span>End Time</span>
+                            </div>
+                            <input type="text" class="time-input" id="endTime" placeholder="MM:SS">
+                            <small style="color: #888; font-size: 0.75rem;">Leave empty for end of file</small>
+                        </div>
+                    </div>
+                    <button class="btn-primary" id="trimBtn">
+                        <i class="fas fa-cut"></i>
+                        Trim MP3 File
+                    </button>
+                </div>
+
+                <!-- Progress Section -->
+                <div class="progress-section" id="progressSection">
+                    <div class="progress-bar-wrapper">
+                        <div class="progress-fill" id="progressFill">0%</div>
+                    </div>
+                </div>
+
+                <!-- Result Section -->
+                <div class="result-section" id="resultSection">
+                    <button class="btn-primary btn-success" id="downloadBtn">
+                        <i class="fas fa-download"></i>
+                        Download Trimmed MP3
+                    </button>
+                    <div class="button-group">
+                        <button class="btn-primary btn-danger" id="clearBtn">
+                            <i class="fas fa-trash-alt"></i>
+                            Clear & Start Over
+                        </button>
+                    </div>
                 </div>
             </div>
-            <button id="trimBtn">✂️ Trim MP3 File</button>
         </div>
 
-        <!-- Progress Bar -->
-        <div class="progress-container" id="progressContainer">
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill">0%</div>
+        <!-- Features Section -->
+        <div class="features-grid" id="features">
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <div class="feature-title">Lightning Fast</div>
+                <div class="feature-desc">Process your files in seconds with optimized FFmpeg backend</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <div class="feature-title">100% Secure</div>
+                <div class="feature-desc">Files are automatically deleted after 1 hour</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎧</div>
+                <div class="feature-title">Lossless Quality</div>
+                <div class="feature-desc">Preserve original audio quality with smart trimming</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌍</div>
+                <div class="feature-title">No Registration</div>
+                <div class="feature-desc">Use instantly without signing up</div>
             </div>
         </div>
 
-        <!-- Result Area -->
-        <div class="result-area" id="resultArea">
-            <button class="download-btn" id="downloadBtn">⬇️ Download Trimmed MP3</button>
-            <div class="button-group">
-                <button class="clear-btn" id="clearBtn">🗑️ Clear & Start Over</button>
-            </div>
-        </div>
-
-        <!-- Messages -->
-        <div class="error-message" id="errorMessage"></div>
-        <div class="success-message" id="successMessage"></div>
-
-        <!-- Feature Badges -->
-        <div class="feature-badges">
-            <div class="badge">⚡ Fast Processing</div>
-            <div class="badge">🔒 Private & Secure</div>
-            <div class="badge">💯 Lossless Quality</div>
-            <div class="badge">🎧 High Fidelity</div>
+        <!-- Footer -->
+        <div class="footer">
+            <p>&copy; 2024 MP3 Trimmer - Professional Audio Cutter. All rights reserved.</p>
         </div>
     </div>
 
@@ -546,26 +838,42 @@
         const fileInfo = document.getElementById('fileInfo');
         const fileName = document.getElementById('fileName');
         const fileDuration = document.getElementById('fileDuration');
-        const trimControls = document.getElementById('trimControls');
+        const trimPanel = document.getElementById('trimPanel');
         const startTimeInput = document.getElementById('startTime');
         const endTimeInput = document.getElementById('endTime');
         const trimBtn = document.getElementById('trimBtn');
-        const progressContainer = document.getElementById('progressContainer');
+        const progressSection = document.getElementById('progressSection');
         const progressFill = document.getElementById('progressFill');
-        const resultArea = document.getElementById('resultArea');
+        const resultSection = document.getElementById('resultSection');
         const downloadBtn = document.getElementById('downloadBtn');
         const clearBtn = document.getElementById('clearBtn');
-        const errorMessage = document.getElementById('errorMessage');
-        const successMessage = document.getElementById('successMessage');
-        const waveform = document.getElementById('waveform');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // Toast notification system
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = '';
+            if (type === 'success') icon = '<i class="fas fa-check-circle" style="color: #10b981;"></i>';
+            else if (type === 'error') icon = '<i class="fas fa-exclamation-circle" style="color: #ef4444;"></i>';
+            else icon = '<i class="fas fa-info-circle" style="color: #6366f1;"></i>';
+            
+            toast.innerHTML = `${icon}<span>${message}</span>`;
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
 
         // Upload area click
-        uploadArea.addEventListener('click', (e) => {
-            e.preventDefault();
+        uploadArea.addEventListener('click', () => {
             fileInput.click();
         });
 
-        // Drag and drop - FIXED
+        // Drag and drop
         uploadArea.addEventListener('dragover', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -589,7 +897,7 @@
                 if (file.type === 'audio/mpeg' || file.name.toLowerCase().endsWith('.mp3')) {
                     uploadFile(file);
                 } else {
-                    showError('Please upload a valid MP3 file');
+                    showToast('Please upload a valid MP3 file', 'error');
                 }
             }
         });
@@ -606,9 +914,7 @@
             const formData = new FormData();
             formData.append('audioFile', file);
 
-            showError('', false);
-            showSuccess('', false);
-            resultArea.classList.remove('show');
+            resultSection.classList.remove('show');
             
             const xhr = new XMLHttpRequest();
             xhr.open('POST', 'upload', true);
@@ -616,7 +922,9 @@
             xhr.upload.addEventListener('progress', (e) => {
                 if (e.lengthComputable) {
                     const percent = Math.round((e.loaded / e.total) * 100);
-                    showProgress(`Uploading: ${percent}%`, percent);
+                    progressSection.classList.add('show');
+                    progressFill.style.width = `${percent}%`;
+                    progressFill.textContent = `Uploading: ${percent}%`;
                 }
             });
             
@@ -627,30 +935,34 @@
                         if (response.success) {
                             currentFileId = response.fileId;
                             currentDuration = response.duration;
-                            fileName.innerHTML = `📄 ${file.name}`;
-                            fileDuration.innerHTML = `⏱️ Duration: ${formatTime(response.duration)}`;
+                            fileName.textContent = file.name;
+                            fileDuration.textContent = formatTime(response.duration);
                             fileInfo.classList.add('show');
-                            trimControls.classList.add('show');
-                            progressContainer.classList.remove('show');
+                            trimPanel.classList.add('show');
+                            progressSection.classList.remove('show');
                             
                             if (!endTimeInput.value) {
                                 endTimeInput.value = formatTime(response.duration);
                             }
                             
-                            showSuccess('✅ File uploaded successfully!');
+                            showToast('File uploaded successfully!', 'success');
                         } else {
-                            showError(response.message || 'Upload failed');
+                            showToast(response.message || 'Upload failed', 'error');
+                            progressSection.classList.remove('show');
                         }
                     } catch (e) {
-                        showError('Error processing response');
+                        showToast('Error processing response', 'error');
+                        progressSection.classList.remove('show');
                     }
                 } else {
-                    showError('Upload failed. Please try again.');
+                    showToast('Upload failed. Please try again.', 'error');
+                    progressSection.classList.remove('show');
                 }
             };
             
             xhr.onerror = () => {
-                showError('Network error. Please check your connection.');
+                showToast('Network error. Please check your connection.', 'error');
+                progressSection.classList.remove('show');
             };
             
             xhr.send(formData);
@@ -662,13 +974,13 @@
             let endTime = endTimeInput.value.trim();
             
             if (!startTime) {
-                showError('Please enter start time');
+                showToast('Please enter start time', 'error');
                 return;
             }
             
             const startSeconds = timeToSeconds(startTime);
             if (startSeconds === null) {
-                showError('Invalid start time format. Use MM:SS');
+                showToast('Invalid start time format. Use MM:SS', 'error');
                 return;
             }
             
@@ -676,15 +988,15 @@
             if (endTime) {
                 endSeconds = timeToSeconds(endTime);
                 if (endSeconds === null) {
-                    showError('Invalid end time format. Use MM:SS');
+                    showToast('Invalid end time format. Use MM:SS', 'error');
                     return;
                 }
                 if (endSeconds <= startSeconds) {
-                    showError('End time must be greater than start time');
+                    showToast('End time must be greater than start time', 'error');
                     return;
                 }
                 if (endSeconds > currentDuration) {
-                    showError(`End time cannot exceed ${formatTime(currentDuration)}`);
+                    showToast(`End time cannot exceed ${formatTime(currentDuration)}`, 'error');
                     return;
                 }
             } else {
@@ -692,24 +1004,29 @@
             }
             
             if (startSeconds >= currentDuration) {
-                showError(`Start time cannot exceed ${formatTime(currentDuration)}`);
+                showToast(`Start time cannot exceed ${formatTime(currentDuration)}`, 'error');
                 return;
             }
             
-            showError('', false);
-            showSuccess('', false);
-            showProgress('Trimming in progress...', 0);
-            resultArea.classList.remove('show');
+            resultSection.classList.remove('show');
+            progressSection.classList.add('show');
+            progressFill.style.width = '0%';
+            progressFill.textContent = 'Trimming...';
             
             const xhr = new XMLHttpRequest();
             xhr.open('POST', 'trim', true);
             xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
             
-            xhr.onprogress = () => {
-                showProgress('Processing audio...', 50);
-            };
+            let progressInterval = setInterval(() => {
+                const currentWidth = parseInt(progressFill.style.width) || 0;
+                if (currentWidth < 70) {
+                    progressFill.style.width = `${currentWidth + 10}%`;
+                    progressFill.textContent = `Processing... ${currentWidth + 10}%`;
+                }
+            }, 300);
             
             xhr.onload = function() {
+                clearInterval(progressInterval);
                 if (xhr.status === 200) {
                     try {
                         const response = JSON.parse(xhr.responseText);
@@ -717,27 +1034,28 @@
                             progressFill.style.width = '100%';
                             progressFill.textContent = 'Complete!';
                             setTimeout(() => {
-                                progressContainer.classList.remove('show');
-                                resultArea.classList.add('show');
-                                showSuccess('🎉 MP3 trimmed successfully!');
+                                progressSection.classList.remove('show');
+                                resultSection.classList.add('show');
+                                showToast('MP3 trimmed successfully!', 'success');
                             }, 500);
                         } else {
-                            progressContainer.classList.remove('show');
-                            showError(response.message || 'Trim failed');
+                            progressSection.classList.remove('show');
+                            showToast(response.message || 'Trim failed', 'error');
                         }
                     } catch (e) {
-                        progressContainer.classList.remove('show');
-                        showError('Error processing response');
+                        progressSection.classList.remove('show');
+                        showToast('Error processing response', 'error');
                     }
                 } else {
-                    progressContainer.classList.remove('show');
-                    showError('Trim failed. Please try again.');
+                    progressSection.classList.remove('show');
+                    showToast('Trim failed. Please try again.', 'error');
                 }
             };
             
             xhr.onerror = () => {
-                progressContainer.classList.remove('show');
-                showError('Network error during trimming');
+                clearInterval(progressInterval);
+                progressSection.classList.remove('show');
+                showToast('Network error during trimming', 'error');
             };
             
             xhr.send(`start=${startSeconds}&end=${endSeconds}`);
@@ -746,6 +1064,7 @@
         // Download file
         downloadBtn.addEventListener('click', () => {
             window.location.href = 'download';
+            showToast('Download started!', 'success');
         });
         
         // Clear session
@@ -755,7 +1074,7 @@
             xhr.onload = function() {
                 if (xhr.status === 200) {
                     resetUI();
-                    showSuccess('Session cleared! You can upload a new file.');
+                    showToast('Session cleared! You can upload a new file.', 'success');
                 }
             };
             xhr.send();
@@ -766,14 +1085,12 @@
             currentFileId = null;
             currentDuration = null;
             fileInfo.classList.remove('show');
-            trimControls.classList.remove('show');
-            resultArea.classList.remove('show');
-            progressContainer.classList.remove('show');
+            trimPanel.classList.remove('show');
+            resultSection.classList.remove('show');
+            progressSection.classList.remove('show');
             startTimeInput.value = '00:00';
             endTimeInput.value = '';
             fileInput.value = '';
-            showError('', false);
-            showSuccess('', false);
         }
         
         // Format seconds to MM:SS
@@ -794,39 +1111,6 @@
                 }
             }
             return null;
-        }
-        
-        // Show progress
-        function showProgress(text, percent) {
-            progressContainer.classList.add('show');
-            progressFill.style.width = `${percent}%`;
-            progressFill.textContent = text;
-        }
-        
-        // Show error
-        function showError(msg, show = true) {
-            if (show) {
-                errorMessage.textContent = msg;
-                errorMessage.classList.add('show');
-                setTimeout(() => {
-                    errorMessage.classList.remove('show');
-                }, 5000);
-            } else {
-                errorMessage.classList.remove('show');
-            }
-        }
-        
-        // Show success
-        function showSuccess(msg, show = true) {
-            if (show && msg) {
-                successMessage.textContent = msg;
-                successMessage.classList.add('show');
-                setTimeout(() => {
-                    successMessage.classList.remove('show');
-                }, 3000);
-            } else {
-                successMessage.classList.remove('show');
-            }
         }
     </script>
 </body>
