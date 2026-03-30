@@ -495,6 +495,7 @@
         <span id="toastMessage"></span>
     </div>
 <script src="https://cdn.jsdelivr.net/npm/wavesurfer.js@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/wavesurfer.js@7"></script>
 <script>
     let wavesurfer = null;
     let currentFileId = null;
@@ -548,7 +549,10 @@
     }
 
     function formatSimpleTime(seconds) {
-        if (isNaN(seconds) || seconds < 0) seconds = 0;
+        // FIXED: Handle invalid values
+        if (isNaN(seconds) || seconds === undefined || seconds === null || seconds < 0) {
+            seconds = 0;
+        }
         const mins = Math.floor(seconds / 60);
         const secs = Math.floor(seconds % 60);
         return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
@@ -569,18 +573,22 @@
 
     // CRITICAL: This function updates ALL time displays
     function updateAllTimeDisplays() {
+        // FIXED: Ensure values are valid numbers
+        const validStart = isNaN(startTime) ? 0 : startTime;
+        const validEnd = isNaN(endTime) ? 0 : endTime;
+        
         // Update the input fields
-        startTimeInput.value = formatSimpleTime(startTime);
-        endTimeInput.value = formatSimpleTime(endTime);
+        startTimeInput.value = formatSimpleTime(validStart);
+        endTimeInput.value = formatSimpleTime(validEnd);
         
         // Update the duration display
-        const duration = endTime - startTime;
+        const duration = validEnd - validStart;
         selectedDurationSpan.textContent = formatSimpleTime(duration);
         
         // Log for debugging
-        console.log('Time displays updated - Start:', formatSimpleTime(startTime), 
-                    'End:', formatSimpleTime(endTime), 
-                    'Duration:', formatSimpleTime(duration));
+        console.log('Time displays updated - Start:', startTimeInput.value, 
+                    'End:', endTimeInput.value, 
+                    'Duration:', selectedDurationSpan.textContent);
     }
 
     // Update selection overlay position AND all time displays
@@ -670,8 +678,6 @@
             // CRITICAL: Update all time displays when waveform is ready
             updateSelectionUI();
             console.log('Waveform ready, duration:', currentDuration);
-            console.log('Start time set to:', formatSimpleTime(startTime));
-            console.log('End time set to:', formatSimpleTime(endTime));
             
             // Redraw on window resize
             window.addEventListener('resize', () => {
@@ -679,55 +685,29 @@
             });
         });
         
-        // Handle click on waveform - FIXED
-        wavesurfer.on('click', (relativeX, absoluteX) => {
+        // FIXED: Handle click on waveform correctly
+        wavesurfer.on('click', (relativeX) => {
+            // Get the clicked time from wavesurfer
             const clickedTime = wavesurfer.getCurrentTime();
             console.log('Waveform clicked at time:', clickedTime);
             
-            // Check if clicking near left or right handle
-            const waveformRect = document.getElementById('waveform').getBoundingClientRect();
-            const leftPx = (startTime / currentDuration) * waveformRect.width;
-            const rightPx = (endTime / currentDuration) * waveformRect.width;
-            const clickX = absoluteX - waveformRect.left;
-            
-            // If clicking near left handle, start dragging left handle
-            if (Math.abs(clickX - leftPx) < 20) {
-                console.log('Clicked near left handle - will drag');
-                return;
-            }
-            // If clicking near right handle, start dragging right handle
-            else if (Math.abs(clickX - rightPx) < 20) {
-                console.log('Clicked near right handle - will drag');
-                return;
-            }
-            // Normal click - update start time to clicked position
-            else {
+            // Normal click - set start time to clicked position
+            if (clickedTime < endTime) {
                 startTime = Math.min(clickedTime, endTime - 0.1);
-                if (startTime < 0) startTime = 0;
-                if (startTime >= endTime) {
-                    startTime = Math.max(0, endTime - 0.1);
-                }
-                
-                // CRITICAL: Update all displays after click
-                updateSelectionUI();
-                audioPlayer.currentTime = startTime;
-                
-                console.log('New start time:', formatSimpleTime(startTime));
-                console.log('End time remains:', formatSimpleTime(endTime));
+            } else {
+                startTime = endTime - 0.1;
             }
-        });
-        
-        // Update time displays when audio seeks
-        audioPlayer.addEventListener('timeupdate', () => {
-            const currentTime = audioPlayer.currentTime;
-            if (currentTime < startTime || currentTime > endTime) {
-                // If playing outside selection, reset selection
-                startTime = Math.max(0, Math.min(currentTime, endTime - 0.1));
-                if (startTime >= endTime) {
-                    startTime = Math.max(0, endTime - 0.1);
-                }
-                updateSelectionUI();
-            }
+            
+            if (startTime < 0) startTime = 0;
+            
+            // CRITICAL: Update all displays after click
+            updateSelectionUI();
+            
+            // Seek audio player to start time
+            audioPlayer.currentTime = startTime;
+            
+            console.log('New start time set to:', formatSimpleTime(startTime));
+            console.log('End time remains:', formatSimpleTime(endTime));
         });
     }
 
