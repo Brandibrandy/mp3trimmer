@@ -568,7 +568,7 @@
         return 0;
     }
 
-    // Update selection overlay position
+    // Update selection overlay position AND time inputs
     function updateSelectionUI() {
         if (!wavesurfer || !currentDuration) return;
         
@@ -580,26 +580,28 @@
         const leftPx = (leftPercent / 100) * width;
         const rightPx = (rightPercent / 100) * width;
         
+        // Update visual overlay
         selectionOverlay.style.display = 'block';
         selectionOverlay.style.left = leftPx + 'px';
         selectionOverlay.style.width = (rightPx - leftPx) + 'px';
         
+        // Update handles
         leftHandle.style.display = 'block';
         leftHandle.style.left = leftPx + 'px';
         
         rightHandle.style.display = 'block';
         rightHandle.style.left = rightPx + 'px';
         
+        // UPDATE THE TIME INPUTS - THIS IS WHAT YOU NEED!
         startTimeInput.value = formatSimpleTime(startTime);
         endTimeInput.value = formatSimpleTime(endTime);
         const duration = endTime - startTime;
         selectedDurationSpan.textContent = formatSimpleTime(duration);
         
-        // Log for debugging
-        console.log('Selection updated - Start:', startTime, 'End:', endTime, 'Duration:', duration);
+        console.log('UI Updated - Start:', formatSimpleTime(startTime), 'End:', formatSimpleTime(endTime), 'Duration:', formatSimpleTime(duration));
     }
 
-    // Update time from position
+    // Update time from position (for drag handles)
     function updateTimeFromPosition(clientX, isLeftHandle) {
         const waveform = document.getElementById('waveform');
         const rect = waveform.getBoundingClientRect();
@@ -651,32 +653,84 @@
             updateSelectionUI();
             console.log('Waveform ready, duration:', currentDuration);
             
-            // Click on waveform to set position
-            wavesurfer.on('click', (relativeX, absoluteX) => {
-                const time = wavesurfer.getCurrentTime();
-                // Check if clicking near left or right handle
-                const waveformRect = document.getElementById('waveform').getBoundingClientRect();
-                const leftPx = (startTime / currentDuration) * waveformRect.width;
-                const rightPx = (endTime / currentDuration) * waveformRect.width;
-                const clickX = absoluteX - waveformRect.left;
-                
-                if (Math.abs(clickX - leftPx) < 20) {
-                    // Clicked near left handle
-                    return;
-                } else if (Math.abs(clickX - rightPx) < 20) {
-                    // Clicked near right handle
-                    return;
-                } else {
-                    // Normal click - set start time to click position
-                    startTime = Math.min(time, endTime - 0.1);
-                    if (startTime >= endTime) {
-                        startTime = Math.max(0, endTime - 0.1);
-                    }
-                    updateSelectionUI();
-                    audioPlayer.currentTime = startTime;
-                    console.log('Clicked at time:', time, 'New startTime:', startTime);
-                }
+            // Add a redraw on window resize
+            window.addEventListener('resize', () => {
+                updateSelectionUI();
             });
+        });
+        
+        // FIXED: Better click handling for waveform selection
+        wavesurfer.on('click', (relativeX, absoluteX) => {
+            const time = wavesurfer.getCurrentTime();
+            console.log('Waveform clicked at time:', time);
+            
+            // Get handle positions to check if clicking near them
+            const waveformRect = document.getElementById('waveform').getBoundingClientRect();
+            const leftPx = (startTime / currentDuration) * waveformRect.width;
+            const rightPx = (endTime / currentDuration) * waveformRect.width;
+            const clickX = absoluteX - waveformRect.left;
+            
+            // Check if clicking near left handle
+            if (Math.abs(clickX - leftPx) < 15) {
+                console.log('Clicked near left handle - ignoring');
+                return;
+            }
+            // Check if clicking near right handle
+            else if (Math.abs(clickX - rightPx) < 15) {
+                console.log('Clicked near right handle - ignoring');
+                return;
+            }
+            // Normal click - set new selection region
+            else {
+                // Set start time to clicked position
+                let newStartTime = time;
+                let newEndTime = endTime;
+                
+                // If click is after current end time, extend end time
+                if (time > endTime) {
+                    newEndTime = time;
+                    newStartTime = startTime;
+                }
+                // If click is before current start time, extend start time
+                else if (time < startTime) {
+                    newStartTime = time;
+                    newEndTime = endTime;
+                }
+                // If click is within selection, set start time to click
+                else {
+                    newStartTime = time;
+                    newEndTime = endTime;
+                }
+                
+                // Ensure valid times
+                if (newStartTime < 0) newStartTime = 0;
+                if (newEndTime > currentDuration) newEndTime = currentDuration;
+                if (newEndTime - newStartTime < 0.1) {
+                    newEndTime = Math.min(currentDuration, newStartTime + 0.1);
+                }
+                
+                startTime = newStartTime;
+                endTime = newEndTime;
+                
+                updateSelectionUI();
+                audioPlayer.currentTime = startTime;
+                
+                console.log('Selection updated - Start:', startTime, 'End:', endTime);
+            }
+        });
+        
+        // Add seek event to update audio position
+        wavesurfer.on('seek', () => {
+            const time = wavesurfer.getCurrentTime();
+            if (time < startTime || time > endTime) {
+                // If seeking outside selection, move selection
+                startTime = Math.max(0, Math.min(time, endTime - 0.1));
+                if (startTime >= endTime) {
+                    startTime = Math.max(0, endTime - 0.1);
+                }
+                updateSelectionUI();
+                console.log('Seek updated selection:', startTime);
+            }
         });
     }
 
@@ -769,7 +823,7 @@
         });
     }
 
-    // Trim file - FIXED
+    // Trim file
     function trimFile() {
         console.log('Trim button clicked');
         console.log('Current startTime:', startTime);
@@ -788,7 +842,6 @@
         
         showProgress(true, 'Trimming audio...');
         
-        // Send as numbers (seconds)
         const params = `start=${startTime}&end=${endTime}`;
         console.log('Sending trim request:', params);
         
@@ -873,7 +926,7 @@
         console.log('Session cleared');
     }
 
-    // Time input handlers
+    // Time input handlers - also update waveform when manually edited
     startTimeInput.addEventListener('change', () => {
         let newTime = parseTime(startTimeInput.value);
         if (isNaN(newTime)) newTime = 0;
@@ -883,7 +936,7 @@
         if (wavesurfer) {
             wavesurfer.seekTo(startTime / currentDuration);
         }
-        console.log('Start time changed to:', startTime);
+        console.log('Start time manually changed to:', startTime);
     });
     
     endTimeInput.addEventListener('change', () => {
@@ -892,7 +945,7 @@
         newTime = Math.min(currentDuration, Math.max(newTime, startTime + 0.1));
         endTime = newTime;
         updateSelectionUI();
-        console.log('End time changed to:', endTime);
+        console.log('End time manually changed to:', endTime);
     });
 
     // Button handlers
