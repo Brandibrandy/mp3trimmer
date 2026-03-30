@@ -21,7 +21,6 @@
             color: #fff;
         }
 
-        /* Glassmorphism Navbar */
         .navbar {
             background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(20px);
@@ -52,21 +51,12 @@
             color: transparent;
         }
 
-        .logo i {
-            background: linear-gradient(135deg, #a855f7, #ec4899);
-            -webkit-background-clip: text;
-            background-clip: text;
-            font-size: 1.8rem;
-        }
-
-        /* Main Container */
         .main-container {
             max-width: 1400px;
             margin: 0 auto;
             padding: 2rem;
         }
 
-        /* Hero Section */
         .hero {
             text-align: center;
             margin-bottom: 3rem;
@@ -82,12 +72,6 @@
             margin-bottom: 1rem;
         }
 
-        .hero p {
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 1.1rem;
-        }
-
-        /* Audio Player Card */
         .player-card {
             background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(20px);
@@ -122,16 +106,6 @@
             color: #a855f7;
         }
 
-        .file-details h3 {
-            font-size: 1.1rem;
-            margin-bottom: 4px;
-        }
-
-        .file-details p {
-            font-size: 0.85rem;
-            color: rgba(255, 255, 255, 0.6);
-        }
-
         .duration-badge {
             background: rgba(168, 85, 247, 0.2);
             padding: 0.5rem 1rem;
@@ -139,7 +113,6 @@
             border: 1px solid rgba(168, 85, 247, 0.3);
         }
 
-        /* Audio Player */
         .audio-player {
             padding: 2rem;
             background: rgba(0, 0, 0, 0.2);
@@ -151,79 +124,85 @@
             border-radius: 1rem;
         }
 
-        /* Waveform Container */
         .waveform-container {
             position: relative;
             margin: 2rem 0;
             background: rgba(0, 0, 0, 0.3);
             border-radius: 1rem;
             padding: 1rem;
+            min-height: 170px;
+            cursor: crosshair;
         }
 
-        canvas {
+        #waveform {
             width: 100%;
             height: 150px;
-            display: block;
-            cursor: pointer;
-            border-radius: 0.5rem;
-        }
-
-        /* Selection Handles */
-        .selection-handles {
             position: relative;
-            margin-top: -50px;
-            height: 50px;
-        }
-
-        .handle {
-            position: absolute;
-            width: 4px;
-            height: 150px;
-            background: #a855f7;
-            cursor: ew-resize;
-            top: -150px;
-            border-radius: 2px;
-            box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
-        }
-
-        .handle::before {
-            content: '◀';
-            position: absolute;
-            left: -8px;
-            top: -20px;
-            color: #a855f7;
-            font-size: 12px;
-        }
-
-        .handle.end::before {
-            content: '▶';
-            left: auto;
-            right: -8px;
+            z-index: 5;
+            cursor: pointer;
         }
 
         .selection-overlay {
             position: absolute;
             height: 150px;
-            background: rgba(168, 85, 247, 0.3);
+            background: rgba(168, 85, 247, 0.4);
             border: 2px solid #a855f7;
-            top: 0;
+            top: 1rem;
             pointer-events: none;
             border-radius: 4px;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+            z-index: 10;
+            display: none;
+            transition: all 0.05s linear;
         }
 
-        /* Time Display */
+        .selection-handle {
+            position: absolute;
+            width: 8px;
+            height: 150px;
+            background: #ec4899;
+            cursor: ew-resize;
+            top: 1rem;
+            z-index: 20;
+            border-radius: 3px;
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.8);
+            display: none;
+            transition: all 0.05s linear;
+        }
+
+        .selection-handle:hover {
+            background: #f472b6;
+            width: 10px;
+        }
+
+        .selection-handle::after {
+            content: '⬌';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
         .time-display {
             display: flex;
             justify-content: space-between;
             margin-top: 1rem;
-            padding: 1rem;
-            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.4);
             border-radius: 1rem;
+            gap: 1rem;
         }
 
         .time-box {
             text-align: center;
             flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(168, 85, 247, 0.2);
         }
 
         .time-label {
@@ -235,25 +214,28 @@
         }
 
         .time-value {
-            font-size: 1.5rem;
-            font-weight: 700;
+            font-size: 1.8rem;
+            font-weight: 800;
             font-family: monospace;
-            color: #a855f7;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
         .time-value input {
             background: rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(168, 85, 247, 0.3);
+            border: 2px solid rgba(168, 85, 247, 0.3);
             color: #a855f7;
             padding: 0.5rem;
             border-radius: 0.5rem;
             font-size: 1.2rem;
-            width: 120px;
+            width: 130px;
             text-align: center;
             font-family: monospace;
+            font-weight: bold;
         }
 
-        /* Action Buttons */
         .action-buttons {
             display: flex;
             gap: 1rem;
@@ -301,11 +283,6 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        /* Upload Area */
         .upload-area {
             border: 2px dashed rgba(168, 85, 247, 0.5);
             border-radius: 1.5rem;
@@ -321,7 +298,6 @@
             background: rgba(168, 85, 247, 0.05);
         }
 
-        /* Progress */
         .progress-overlay {
             position: fixed;
             top: 0;
@@ -361,7 +337,6 @@
             to { transform: rotate(360deg); }
         }
 
-        /* Toast */
         .toast {
             position: fixed;
             bottom: 2rem;
@@ -395,18 +370,17 @@
             .main-container {
                 padding: 1rem;
             }
-            
             .hero h1 {
                 font-size: 1.8rem;
             }
-            
             .action-buttons {
                 flex-direction: column;
             }
-            
+            .time-display {
+                flex-direction: column;
+            }
             .time-value input {
-                width: 90px;
-                font-size: 1rem;
+                width: 100px;
             }
         }
     </style>
@@ -428,10 +402,9 @@
     <div class="main-container">
         <div class="hero">
             <h1>Professional Audio Trimmer</h1>
-            <p>Cut your MP3 files with visual waveform and precision controls</p>
+            <p>🎯 Click on waveform to set start | 🖱️ Drag pink handles | ✏️ Edit times manually</p>
         </div>
 
-        <!-- Upload Section -->
         <div class="player-card" id="uploadCard">
             <div class="player-header">
                 <h3><i class="fas fa-cloud-upload-alt"></i> Upload Your MP3</h3>
@@ -446,7 +419,6 @@
             </div>
         </div>
 
-        <!-- Editor Section (Hidden initially) -->
         <div class="player-card" id="editorCard" style="display: none;">
             <div class="player-header">
                 <div class="file-info">
@@ -465,44 +437,40 @@
             </div>
             
             <div class="audio-player">
-                <!-- Audio Player -->
-                <audio id="audioPlayer" controls style="width: 100%;">
-                    <source src="" type="audio/mpeg">
-                </audio>
+                <audio id="audioPlayer" controls></audio>
 
-                <!-- Waveform Canvas -->
                 <div class="waveform-container" id="waveformContainer">
-                    <canvas id="waveformCanvas" width="1000" height="150"></canvas>
-                    <div id="selectionOverlay" class="selection-overlay" style="display: none;"></div>
+                    <div id="waveform"></div>
+                    <div id="selectionOverlay" class="selection-overlay"></div>
+                    <div id="leftHandle" class="selection-handle"></div>
+                    <div id="rightHandle" class="selection-handle right"></div>
                 </div>
 
-                <!-- Time Controls -->
                 <div class="time-display">
                     <div class="time-box">
-                        <div class="time-label">START TIME</div>
+                        <div class="time-label"><i class="fas fa-play-circle"></i> START TIME</div>
                         <div class="time-value">
-                            <input type="text" id="startTimeInput" value="00:00" style="text-align: center;">
+                            <input type="text" id="startTimeInput" value="00:00">
                         </div>
                     </div>
                     <div class="time-box">
-                        <div class="time-label">END TIME</div>
+                        <div class="time-label"><i class="fas fa-stop-circle"></i> END TIME</div>
                         <div class="time-value">
-                            <input type="text" id="endTimeInput" value="00:00" style="text-align: center;">
+                            <input type="text" id="endTimeInput" value="00:00">
                         </div>
                     </div>
                     <div class="time-box">
-                        <div class="time-label">SELECTED DURATION</div>
+                        <div class="time-label"><i class="fas fa-cut"></i> DURATION</div>
                         <div class="time-value" id="selectedDuration">00:00</div>
                     </div>
                 </div>
 
-                <!-- Action Buttons -->
                 <div class="action-buttons">
                     <button class="btn btn-primary" id="trimActionBtn">
                         <i class="fas fa-cut"></i> Trim Selected Region
                     </button>
                     <button class="btn btn-secondary" id="resetSelectionBtn">
-                        <i class="fas fa-undo-alt"></i> Reset
+                        <i class="fas fa-undo-alt"></i> Reset to Full
                     </button>
                     <button class="btn btn-danger" id="clearAllBtn">
                         <i class="fas fa-trash"></i> Clear All
@@ -517,7 +485,6 @@
         </div>
     </div>
 
-    <!-- Progress Overlay -->
     <div class="progress-overlay" id="progressOverlay">
         <div class="progress-card">
             <div class="spinner"></div>
@@ -525,9 +492,8 @@
         </div>
     </div>
 
-    <!-- Toast -->
     <div class="toast" id="toast">
-        <i class="fas fa-check-circle" style="color: #10b981;"></i>
+        <i class="fas fa-check-circle"></i>
         <span id="toastMessage"></span>
     </div>
 
@@ -538,8 +504,10 @@
         let currentDuration = 0;
         let startTime = 0;
         let endTime = 0;
-        let audioBlob = null;
         let audioUrl = null;
+        let isDraggingLeft = false;
+        let isDraggingRight = false;
+        let isDraggingWaveform = false;
 
         // DOM Elements
         const uploadArea = document.getElementById('uploadArea');
@@ -562,8 +530,11 @@
         const audioFileName = document.getElementById('audioFileName');
         const audioFileSize = document.getElementById('audioFileSize');
         const totalDurationSpan = document.getElementById('totalDuration');
+        const selectionOverlay = document.getElementById('selectionOverlay');
+        const leftHandle = document.getElementById('leftHandle');
+        const rightHandle = document.getElementById('rightHandle');
+        const waveformDiv = document.getElementById('waveform');
 
-        // Show toast message
         function showToast(message, isError = false) {
             toastMessage.textContent = message;
             toast.style.borderLeftColor = isError ? '#ef4444' : '#10b981';
@@ -572,7 +543,6 @@
             setTimeout(() => toast.classList.remove('show'), 3000);
         }
 
-        // Show/hide progress
         function showProgress(show, text = 'Processing...') {
             progressText.textContent = text;
             if (show) {
@@ -582,44 +552,84 @@
             }
         }
 
-        // Format seconds to MM:SS
         function formatTime(seconds) {
             const mins = Math.floor(seconds / 60);
             const secs = Math.floor(seconds % 60);
             return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
         }
 
-        // Parse MM:SS to seconds
         function parseTime(timeStr) {
             const parts = timeStr.split(':');
             if (parts.length === 2) {
-                return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+                const mins = parseInt(parts[0]);
+                const secs = parseInt(parts[1]);
+                if (!isNaN(mins) && !isNaN(secs)) {
+                    return Math.min(currentDuration, Math.max(0, mins * 60 + secs));
+                }
             }
-            return 0;
+            return null;
         }
 
-        // Update selection display
-        function updateSelectionDisplay() {
+        function updateAllDisplays() {
             startTimeInput.value = formatTime(startTime);
             endTimeInput.value = formatTime(endTime);
-            const duration = endTime - startTime;
+            const duration = Math.max(0, endTime - startTime);
             selectedDurationSpan.textContent = formatTime(duration);
             
-            // Update audio player current time if playing
-            if (audioPlayer) {
-                audioPlayer.currentTime = startTime;
-            }
+            document.getElementById('fileStatus').innerHTML = `
+                <i class="fas fa-circle" style="font-size: 10px; color: #10b981;"></i>
+                <span style="margin-left: 8px;">${formatTime(startTime)} → ${formatTime(endTime)} (${formatTime(duration)})</span>
+            `;
         }
 
-        // Initialize waveform
+        function updateSelectionUI() {
+            if (!wavesurfer || !currentDuration || currentDuration === 0) return;
+            
+            const container = document.getElementById('waveformContainer');
+            const waveformEl = document.getElementById('waveform');
+            if (!container || !waveformEl) return;
+            
+            const containerRect = container.getBoundingClientRect();
+            const waveformRect = waveformEl.getBoundingClientRect();
+            const width = waveformRect.width;
+            
+            if (width === 0) return;
+            
+            const leftPercent = (startTime / currentDuration) * 100;
+            const rightPercent = (endTime / currentDuration) * 100;
+            const leftPx = (leftPercent / 100) * width;
+            const rightPx = (rightPercent / 100) * width;
+            
+            selectionOverlay.style.display = 'block';
+            selectionOverlay.style.left = leftPx + 'px';
+            selectionOverlay.style.width = Math.max(2, rightPx - leftPx) + 'px';
+            
+            leftHandle.style.display = 'block';
+            leftHandle.style.left = (leftPx - 4) + 'px';
+            
+            rightHandle.style.display = 'block';
+            rightHandle.style.left = (rightPx - 4) + 'px';
+            
+            updateAllDisplays();
+        }
+
+        function setStartTime(time) {
+            startTime = Math.max(0, Math.min(time, endTime - 0.1));
+            updateSelectionUI();
+            if (audioPlayer) audioPlayer.currentTime = startTime;
+        }
+
+        function setEndTime(time) {
+            endTime = Math.min(currentDuration, Math.max(time, startTime + 0.1));
+            updateSelectionUI();
+        }
+
         function initWaveform(url) {
-            if (wavesurfer) {
-                wavesurfer.destroy();
-            }
+            if (wavesurfer) wavesurfer.destroy();
             
             wavesurfer = WaveSurfer.create({
-                container: '#waveformCanvas',
-                waveColor: 'rgba(168, 85, 247, 0.3)',
+                container: '#waveform',
+                waveColor: 'rgba(168, 85, 247, 0.6)',
                 progressColor: '#a855f7',
                 cursorColor: '#ec4899',
                 cursorWidth: 2,
@@ -628,33 +638,92 @@
                 normalize: true,
                 barWidth: 2,
                 barGap: 1,
-                barRadius: 3
+                barRadius: 3,
+                interact: true
             });
             
             wavesurfer.load(url);
             
             wavesurfer.on('ready', () => {
                 currentDuration = wavesurfer.getDuration();
+                startTime = 0;
                 endTime = currentDuration;
-                updateSelectionDisplay();
                 totalDurationSpan.textContent = formatTime(currentDuration);
-                
-                // Add click handler for seeking
-                wavesurfer.on('click', (e) => {
-                    const time = wavesurfer.getCurrentTime();
-                    if (Math.abs(time - startTime) < Math.abs(time - endTime)) {
-                        startTime = Math.min(time, endTime - 0.1);
-                        updateSelectionDisplay();
-                    } else {
-                        endTime = Math.max(time, startTime + 0.1);
-                        updateSelectionDisplay();
-                    }
-                    wavesurfer.seekTo(startTime / currentDuration);
-                });
+                updateSelectionUI();
+                showToast('✓ Waveform ready! Click anywhere to set start time');
+            });
+            
+            // Direct click handler on waveform element
+            const waveformElement = document.getElementById('waveform');
+            waveformElement.style.cursor = 'pointer';
+            
+            waveformElement.addEventListener('click', (e) => {
+                if (isDraggingLeft || isDraggingRight) return;
+                const rect = waveformElement.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const percent = Math.max(0, Math.min(1, x / rect.width));
+                const time = percent * currentDuration;
+                setStartTime(time);
+                showToast(`Start time set to ${formatTime(time)}`);
             });
         }
 
-        // Upload file
+        function initDragHandles() {
+            let dragStartX = 0;
+            let dragStartTime = 0;
+            
+            leftHandle.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                isDraggingLeft = true;
+                dragStartX = e.clientX;
+                dragStartTime = startTime;
+                document.body.style.cursor = 'ew-resize';
+            });
+            
+            rightHandle.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                isDraggingRight = true;
+                dragStartX = e.clientX;
+                dragStartTime = endTime;
+                document.body.style.cursor = 'ew-resize';
+            });
+            
+            document.addEventListener('mousemove', (e) => {
+                if (!isDraggingLeft && !isDraggingRight) return;
+                
+                const waveformEl = document.getElementById('waveform');
+                const rect = waveformEl.getBoundingClientRect();
+                const deltaX = e.clientX - dragStartX;
+                const deltaPercent = deltaX / rect.width;
+                const deltaTime = deltaPercent * currentDuration;
+                
+                if (isDraggingLeft) {
+                    let newTime = dragStartTime + deltaTime;
+                    newTime = Math.max(0, Math.min(newTime, endTime - 0.1));
+                    startTime = newTime;
+                    updateSelectionUI();
+                    if (audioPlayer) audioPlayer.currentTime = startTime;
+                } else if (isDraggingRight) {
+                    let newTime = dragStartTime + deltaTime;
+                    newTime = Math.min(currentDuration, Math.max(newTime, startTime + 0.1));
+                    endTime = newTime;
+                    updateSelectionUI();
+                }
+            });
+            
+            document.addEventListener('mouseup', () => {
+                if (isDraggingLeft || isDraggingRight) {
+                    isDraggingLeft = false;
+                    isDraggingRight = false;
+                    document.body.style.cursor = '';
+                    updateSelectionUI();
+                    showToast(`Selection updated: ${formatTime(startTime)} → ${formatTime(endTime)}`);
+                }
+            });
+        }
+
         function uploadFile(file) {
             showProgress(true, 'Uploading file...');
             
@@ -670,22 +739,15 @@
                         const response = JSON.parse(xhr.responseText);
                         if (response.success) {
                             currentFileId = response.fileId;
-                            currentDuration = response.duration;
-                            startTime = 0;
-                            endTime = currentDuration;
                             
-                            // Create blob URL for audio
                             const reader = new FileReader();
                             reader.onload = function(e) {
                                 audioUrl = e.target.result;
                                 audioPlayer.src = audioUrl;
                                 initWaveform(audioUrl);
                                 
-                                // Update UI
                                 audioFileName.textContent = file.name;
                                 audioFileSize.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-                                totalDurationSpan.textContent = formatTime(currentDuration);
-                                updateSelectionDisplay();
                                 
                                 uploadCard.style.display = 'none';
                                 editorCard.style.display = 'block';
@@ -715,7 +777,6 @@
             xhr.send(formData);
         }
 
-        // Trim file
         function trimFile() {
             if (startTime >= endTime) {
                 showToast('Start time must be less than end time', true);
@@ -735,7 +796,7 @@
                         if (response.success) {
                             showProgress(false);
                             downloadSection.style.display = 'flex';
-                            showToast('Audio trimmed successfully!');
+                            showToast('✓ Audio trimmed successfully!');
                         } else {
                             showProgress(false);
                             showToast(response.message || 'Trim failed', true);
@@ -758,34 +819,24 @@
             xhr.send(`start=${startTime}&end=${endTime}`);
         }
 
-        // Download file
         function downloadFile() {
             window.location.href = 'download';
             showToast('Download started!');
         }
 
-        // Reset selection
         function resetSelection() {
             startTime = 0;
             endTime = currentDuration;
-            updateSelectionDisplay();
-            if (wavesurfer) {
-                wavesurfer.seekTo(0);
-            }
+            updateSelectionUI();
+            if (wavesurfer) wavesurfer.seekTo(0);
+            if (audioPlayer) audioPlayer.currentTime = 0;
             downloadSection.style.display = 'none';
-            showToast('Selection reset to full file');
+            showToast('Reset to full file');
         }
 
-        // Clear all
         function clearAll() {
-            if (wavesurfer) {
-                wavesurfer.destroy();
-                wavesurfer = null;
-            }
-            if (audioUrl) {
-                URL.revokeObjectURL(audioUrl);
-                audioUrl = null;
-            }
+            if (wavesurfer) wavesurfer.destroy();
+            if (audioUrl) URL.revokeObjectURL(audioUrl);
             
             const xhr = new XMLHttpRequest();
             xhr.open('POST', 'clear', true);
@@ -795,36 +846,30 @@
             editorCard.style.display = 'none';
             downloadSection.style.display = 'none';
             fileInput.value = '';
+            document.getElementById('fileStatus').innerHTML = `
+                <i class="fas fa-circle" style="font-size: 10px; color: #ef4444;"></i>
+                <span>No file loaded</span>
+            `;
             showToast('Session cleared!');
         }
 
-        // Time input handlers
         startTimeInput.addEventListener('change', () => {
-            let newTime = parseTime(startTimeInput.value);
-            if (isNaN(newTime)) newTime = 0;
-            newTime = Math.max(0, Math.min(newTime, endTime - 0.1));
-            startTime = newTime;
-            updateSelectionDisplay();
-            if (wavesurfer) {
-                wavesurfer.seekTo(startTime / currentDuration);
-            }
+            const newTime = parseTime(startTimeInput.value);
+            if (newTime !== null) setStartTime(newTime);
+            else updateAllDisplays();
         });
         
         endTimeInput.addEventListener('change', () => {
-            let newTime = parseTime(endTimeInput.value);
-            if (isNaN(newTime)) newTime = currentDuration;
-            newTime = Math.min(currentDuration, Math.max(newTime, startTime + 0.1));
-            endTime = newTime;
-            updateSelectionDisplay();
+            const newTime = parseTime(endTimeInput.value);
+            if (newTime !== null) setEndTime(newTime);
+            else updateAllDisplays();
         });
 
-        // Button handlers
         trimActionBtn.addEventListener('click', trimFile);
         resetSelectionBtn.addEventListener('click', resetSelection);
         clearAllBtn.addEventListener('click', clearAll);
         downloadBtn.addEventListener('click', downloadFile);
         
-        // Upload handlers
         uploadArea.addEventListener('click', () => fileInput.click());
         
         fileInput.addEventListener('change', (e) => {
@@ -838,7 +883,6 @@
             }
         });
         
-        // Drag and drop
         uploadArea.addEventListener('dragover', (e) => {
             e.preventDefault();
             uploadArea.style.borderColor = '#a855f7';
@@ -866,6 +910,12 @@
                 }
             }
         });
+        
+        window.addEventListener('resize', () => {
+            if (wavesurfer && currentDuration > 0) updateSelectionUI();
+        });
+        
+        initDragHandles();
     </script>
 </body>
 </html>
