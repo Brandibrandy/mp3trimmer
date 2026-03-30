@@ -632,21 +632,7 @@
         }
         
         console.log('UI Updated - Start:', startFormatted, 'End:', endFormatted, 'Duration:', durationFormatted);
-    }
-
-    // FORCE UPDATE - Ensures time values are always visible
-    function forceUpdateUI() {
-        if (startTimeInput && endTimeInput && selectedDurationSpan) {
-            const startFormatted = formatTime(startTime);
-            const endFormatted = formatTime(endTime);
-            const durationFormatted = formatTime(endTime - startTime);
-            
-            startTimeInput.value = startFormatted;
-            endTimeInput.value = endFormatted;
-            selectedDurationSpan.textContent = durationFormatted;
-            
-            console.log('FORCE UPDATE - Start:', startFormatted, 'End:', endFormatted, 'Duration:', durationFormatted);
-        }
+        console.log('Raw seconds - Start:', startTime, 'End:', endTime);
     }
 
     // Update time from position (for drag handles)
@@ -664,7 +650,6 @@
         }
         
         updateUI();
-        forceUpdateUI();
         
         if (audioPlayer) {
             audioPlayer.currentTime = startTime;
@@ -699,13 +684,7 @@
             endTime = currentDuration;
             totalDurationSpan.textContent = formatTime(currentDuration);
             updateUI();
-            forceUpdateUI();
             console.log('Waveform ready - Duration:', currentDuration);
-            
-            // Force update again after a short delay
-            setTimeout(() => {
-                forceUpdateUI();
-            }, 100);
         });
         
         // Handle click on waveform - THIS SETS THE TIME
@@ -721,16 +700,12 @@
             }
             
             updateUI();
-            forceUpdateUI();
             audioPlayer.currentTime = startTime;
         });
         
         // Update on resize
         window.addEventListener('resize', () => {
-            setTimeout(() => {
-                updateUI();
-                forceUpdateUI();
-            }, 100);
+            setTimeout(updateUI, 100);
         });
     }
 
@@ -768,11 +743,6 @@
                             editorCard.style.display = 'block';
                             showProgress(false);
                             showToast('File loaded successfully! Click on waveform to select region');
-                            
-                            // Force update after file loads
-                            setTimeout(() => {
-                                forceUpdateUI();
-                            }, 500);
                         };
                         reader.readAsDataURL(file);
                     } else {
@@ -905,7 +875,6 @@
         startTime = 0;
         endTime = currentDuration;
         updateUI();
-        forceUpdateUI();
         if (wavesurfer) {
             wavesurfer.seekTo(0);
         }
@@ -934,6 +903,9 @@
         showToast('Session cleared!');
     }
 
+    // REMOVED: Manual time input handlers - time ONLY comes from waveform
+    // The input fields are READ-ONLY and only display waveform selection
+    
     // Make time inputs read-only so users can't manually edit
     startTimeInput.readOnly = true;
     endTimeInput.readOnly = true;
@@ -989,29 +961,6 @@
     
     // Initialize drag handles
     initDragHandles();
-    
-    // Continuous UI update interval
-    let updateInterval = setInterval(() => {
-        if (editorCard && editorCard.style.display !== 'none') {
-            forceUpdateUI();
-        }
-    }, 200);
-    
-    // Update on audio timeupdate
-    if (audioPlayer) {
-        audioPlayer.addEventListener('timeupdate', () => {
-            if (editorCard && editorCard.style.display !== 'none') {
-                forceUpdateUI();
-            }
-        });
-    }
-    
-    // Clean up interval on page unload
-    window.addEventListener('beforeunload', () => {
-        if (updateInterval) {
-            clearInterval(updateInterval);
-        }
-    });
     
     console.log('Application initialized - Time only from waveform selection');
 </script>
