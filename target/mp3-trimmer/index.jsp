@@ -548,9 +548,8 @@
         }
     }
 
-    // Simple time formatter - ALWAYS returns valid string
+    // Simple time formatter
     function formatTime(seconds) {
-        // Ensure seconds is a valid number
         let secs = parseFloat(seconds);
         if (isNaN(secs) || secs < 0) {
             secs = 0;
@@ -560,31 +559,18 @@
         return `${mins.toString().padStart(2, '0')}:${remainingSecs.toString().padStart(2, '0')}`;
     }
 
-    // Parse MM:SS to seconds
-    function parseTime(timeStr) {
-        if (!timeStr) return 0;
-        const parts = timeStr.split(':');
-        if (parts.length === 2) {
-            const mins = parseInt(parts[0]);
-            const secs = parseInt(parts[1]);
-            if (!isNaN(mins) && !isNaN(secs)) {
-                return (mins * 60) + secs;
-            }
-        }
-        return 0;
-    }
-
-    // Update ALL UI elements
+    // Update ALL UI elements from waveform selection ONLY
     function updateUI() {
-        // Update time inputs
-        startTimeInput.value = formatTime(startTime);
-        endTimeInput.value = formatTime(endTime);
+        // Update time inputs with formatted values from waveform
+        const startFormatted = formatTime(startTime);
+        const endFormatted = formatTime(endTime);
+        const durationFormatted = formatTime(endTime - startTime);
         
-        // Update duration display
-        const duration = endTime - startTime;
-        selectedDurationSpan.textContent = formatTime(duration);
+        startTimeInput.value = startFormatted;
+        endTimeInput.value = endFormatted;
+        selectedDurationSpan.textContent = durationFormatted;
         
-        // Update waveform overlay if wavesurfer exists
+        // Update waveform overlay
         if (wavesurfer && currentDuration > 0) {
             const waveformRect = document.getElementById('waveform').getBoundingClientRect();
             if (waveformRect.width > 0) {
@@ -606,7 +592,8 @@
             }
         }
         
-        console.log('UI Updated - Start:', formatTime(startTime), 'End:', formatTime(endTime), 'Duration:', formatTime(duration));
+        console.log('UI Updated - Start:', startFormatted, 'End:', endFormatted, 'Duration:', durationFormatted);
+        console.log('Raw seconds - Start:', startTime, 'End:', endTime);
     }
 
     // Update time from position (for drag handles)
@@ -661,10 +648,10 @@
             console.log('Waveform ready - Duration:', currentDuration);
         });
         
-        // Handle click on waveform
+        // Handle click on waveform - THIS SETS THE TIME
         wavesurfer.on('click', () => {
             const clickedTime = wavesurfer.getCurrentTime();
-            console.log('Waveform clicked at:', clickedTime);
+            console.log('Waveform clicked at:', clickedTime, 'seconds');
             
             // Update start time to clicked position
             startTime = Math.min(clickedTime, endTime - 0.1);
@@ -716,7 +703,7 @@
                             uploadCard.style.display = 'none';
                             editorCard.style.display = 'block';
                             showProgress(false);
-                            showToast('File loaded successfully!');
+                            showToast('File loaded successfully! Click on waveform to select region');
                         };
                         reader.readAsDataURL(file);
                     } else {
@@ -772,7 +759,7 @@
         });
     }
 
-    // Trim file - SEND THE VALUES
+    // Trim file - Send the exact startTime and endTime from waveform
     function trimFile() {
         console.log('=== TRIM BUTTON CLICKED ===');
         console.log('Start time seconds:', startTime);
@@ -789,8 +776,17 @@
             return;
         }
         
-        // Send as numbers (seconds)
-        const params = `start=${startTime}&end=${endTime}`;
+        // Ensure values are numbers
+        const startValue = Number(startTime);
+        const endValue = Number(endTime);
+        
+        if (isNaN(startValue) || isNaN(endValue)) {
+            showToast('Invalid time values', true);
+            return;
+        }
+        
+        // Build the params string
+        const params = 'start=' + startValue + '&end=' + endValue;
         console.log('Sending to server:', params);
         
         showProgress(true, 'Trimming audio...');
@@ -868,26 +864,13 @@
         showToast('Session cleared!');
     }
 
-    // Manual time input handlers
-    startTimeInput.addEventListener('change', () => {
-        let newTime = parseTime(startTimeInput.value);
-        newTime = Math.max(0, Math.min(newTime, endTime - 0.1));
-        startTime = newTime;
-        updateUI();
-        if (wavesurfer) {
-            wavesurfer.seekTo(startTime / currentDuration);
-        }
-        console.log('Start time manually set to:', startTime);
-    });
+    // REMOVED: Manual time input handlers - time ONLY comes from waveform
+    // The input fields are READ-ONLY and only display waveform selection
     
-    endTimeInput.addEventListener('change', () => {
-        let newTime = parseTime(endTimeInput.value);
-        newTime = Math.min(currentDuration, Math.max(newTime, startTime + 0.1));
-        endTime = newTime;
-        updateUI();
-        console.log('End time manually set to:', endTime);
-    });
-
+    // Make time inputs read-only so users can't manually edit
+    startTimeInput.readOnly = true;
+    endTimeInput.readOnly = true;
+    
     // Button handlers
     trimActionBtn.addEventListener('click', trimFile);
     resetSelectionBtn.addEventListener('click', resetSelection);
@@ -940,7 +923,7 @@
     // Initialize drag handles
     initDragHandles();
     
-    console.log('Application initialized - Ready for MP3 trimming');
+    console.log('Application initialized - Time only from waveform selection');
 </script>
 
 
