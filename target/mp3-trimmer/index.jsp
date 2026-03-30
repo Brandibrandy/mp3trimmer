@@ -3,8 +3,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MP3 Trimmer - Professional Audio Cutter</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>MP3 Trimmer Pro - Professional Audio Editor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -13,369 +15,648 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
             min-height: 100vh;
-            padding: 20px;
+            color: #fff;
         }
 
-        .container {
-            max-width: 800px;
+        /* Glassmorphism Navbar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
             margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
-
-        .header h1 {
-            font-size: 2em;
-            margin-bottom: 10px;
-        }
-
-        .header p {
-            opacity: 0.9;
-        }
-
-        .content {
-            padding: 30px;
-        }
-
-        /* Upload Area - FIXED */
-        .upload-area {
-            border: 3px dashed #667eea;
-            border-radius: 15px;
-            padding: 50px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            background: #f8f9ff;
-            margin-bottom: 20px;
-        }
-
-        .upload-area:hover {
-            background: #f0f2ff;
-            border-color: #764ba2;
-        }
-
-        .upload-area.drag-over {
-            background: #e8ebff;
-            border-color: #764ba2;
-            transform: scale(1.02);
-        }
-
-        .upload-icon {
-            font-size: 64px;
-            margin-bottom: 15px;
-        }
-
-        .upload-text {
-            font-size: 18px;
-            color: #333;
-            margin-bottom: 8px;
-        }
-
-        .upload-hint {
-            font-size: 14px;
-            color: #888;
-        }
-
-        /* File Info */
-        .file-info {
-            background: #f0fdf4;
-            border-left: 4px solid #22c55e;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            display: none;
-        }
-
-        .file-info.show {
-            display: block;
-        }
-
-        .file-name {
-            font-weight: bold;
-            margin-bottom: 5px;
-            word-break: break-all;
-        }
-
-        .file-duration {
-            color: #667eea;
-            font-size: 14px;
-        }
-
-        /* Trim Controls */
-        .trim-controls {
-            display: none;
-            margin-bottom: 20px;
-        }
-
-        .trim-controls.show {
-            display: block;
-        }
-
-        .time-group {
+            padding: 1rem 2rem;
             display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        .time-input {
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            font-size: 1.8rem;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+        }
+
+        /* Audio Player Card */
+        .player-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .player-header {
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .file-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .file-name-display {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-name-display i {
+            font-size: 2rem;
+            color: #a855f7;
+        }
+
+        .file-details h3 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .file-details p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .duration-badge {
+            background: rgba(168, 85, 247, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        /* Audio Player */
+        .audio-player {
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        audio {
+            width: 100%;
+            margin-bottom: 2rem;
+            border-radius: 1rem;
+        }
+
+        /* Waveform Container */
+        .waveform-container {
+            position: relative;
+            margin: 2rem 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+
+        canvas {
+            width: 100%;
+            height: 150px;
+            display: block;
+            cursor: pointer;
+            border-radius: 0.5rem;
+        }
+
+        /* Selection Handles */
+        .selection-handles {
+            position: relative;
+            margin-top: -50px;
+            height: 50px;
+        }
+
+        .handle {
+            position: absolute;
+            width: 4px;
+            height: 150px;
+            background: #a855f7;
+            cursor: ew-resize;
+            top: -150px;
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+        }
+
+        .handle::before {
+            content: '◀';
+            position: absolute;
+            left: -8px;
+            top: -20px;
+            color: #a855f7;
+            font-size: 12px;
+        }
+
+        .handle.end::before {
+            content: '▶';
+            left: auto;
+            right: -8px;
+        }
+
+        .selection-overlay {
+            position: absolute;
+            height: 150px;
+            background: rgba(168, 85, 247, 0.3);
+            border: 2px solid #a855f7;
+            top: 0;
+            pointer-events: none;
+            border-radius: 4px;
+        }
+
+        /* Time Display */
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 1rem;
+        }
+
+        .time-box {
+            text-align: center;
             flex: 1;
         }
 
-        .time-input label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #555;
+        .time-label {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
         }
 
-        .time-input input {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 16px;
+        .time-value {
+            font-size: 1.5rem;
+            font-weight: 700;
             font-family: monospace;
+            color: #a855f7;
+        }
+
+        .time-value input {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: #a855f7;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 1.2rem;
+            width: 120px;
             text-align: center;
+            font-family: monospace;
         }
 
-        .time-input input:focus {
-            outline: none;
-            border-color: #667eea;
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
         }
 
-        .time-hint {
-            font-size: 12px;
-            color: #888;
-            margin-top: 5px;
-        }
-
-        /* Buttons */
-        button {
-            width: 100%;
-            padding: 14px;
+        .btn {
+            flex: 1;
+            padding: 1rem;
             border: none;
-            border-radius: 10px;
-            font-size: 16px;
+            border-radius: 1rem;
+            font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #a855f7, #ec4899);
             color: white;
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+            box-shadow: 0 10px 25px rgba(168, 85, 247, 0.4);
         }
 
         .btn-success {
-            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            background: linear-gradient(135deg, #10b981, #059669);
             color: white;
         }
 
         .btn-danger {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            background: linear-gradient(135deg, #ef4444, #dc2626);
             color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed rgba(168, 85, 247, 0.5);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .upload-area:hover {
+            border-color: #a855f7;
+            background: rgba(168, 85, 247, 0.05);
         }
 
         /* Progress */
-        .progress {
+        .progress-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
             display: none;
-            margin-top: 20px;
-        }
-
-        .progress.show {
-            display: block;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 40px;
-            background: #f0f0f0;
-            border-radius: 20px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-            width: 0%;
-            transition: width 0.3s;
-            display: flex;
-            align-items: center;
             justify-content: center;
-            color: white;
-            font-weight: bold;
+            align-items: center;
+            z-index: 9999;
         }
 
-        /* Result */
-        .result {
-            display: none;
-            margin-top: 20px;
-        }
-
-        .result.show {
-            display: block;
-        }
-
-        .button-group {
+        .progress-overlay.show {
             display: flex;
-            gap: 10px;
-            margin-top: 10px;
         }
 
-        /* Messages */
-        .message {
-            padding: 12px;
-            border-radius: 8px;
-            margin-top: 15px;
+        .progress-card {
+            background: #1e1b4b;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(168, 85, 247, 0.3);
+            border-top-color: #a855f7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 1rem 1.5rem;
+            border-radius: 1rem;
+            border-left: 4px solid #a855f7;
             display: none;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
         }
 
-        .message.success {
-            background: #d4edda;
-            color: #155724;
-            border-left: 4px solid #28a745;
-        }
-
-        .message.error {
-            background: #f8d7da;
-            color: #721c24;
-            border-left: 4px solid #dc3545;
-        }
-
-        .message.show {
+        .toast.show {
             display: block;
         }
 
-        @media (max-width: 600px) {
-            .time-group {
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            
+            .action-buttons {
                 flex-direction: column;
-                gap: 15px;
             }
             
-            .upload-area {
-                padding: 30px;
-            }
-            
-            .content {
-                padding: 20px;
+            .time-value input {
+                width: 90px;
+                font-size: 1rem;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🎵 MP3 Trimmer</h1>
-            <p>Cut your audio files with precision</p>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-waveform"></i>
+                <span>MP3 Trimmer Pro</span>
+            </div>
+            <div class="file-status" id="fileStatus">
+                <i class="fas fa-circle" style="font-size: 10px; color: #ef4444;"></i>
+                <span style="margin-left: 8px;">No file loaded</span>
+            </div>
         </div>
-        
-        <div class="content">
-            <!-- Upload Area -->
-            <div class="upload-area" id="uploadArea">
-                <div class="upload-icon">📁</div>
-                <div class="upload-text">Click to select or drag & drop MP3 file</div>
-                <div class="upload-hint">Maximum 50MB · MP3 format only</div>
-                <input type="file" id="fileInput" accept=".mp3,audio/mpeg" style="display: none;">
-            </div>
+    </nav>
 
-            <!-- File Info -->
-            <div class="file-info" id="fileInfo">
-                <div class="file-name" id="fileName"></div>
-                <div class="file-duration" id="fileDuration"></div>
-            </div>
+    <div class="main-container">
+        <div class="hero">
+            <h1>Professional Audio Trimmer</h1>
+            <p>Cut your MP3 files with visual waveform and precision controls</p>
+        </div>
 
-            <!-- Trim Controls -->
-            <div class="trim-controls" id="trimControls">
-                <div class="time-group">
-                    <div class="time-input">
-                        <label>⏵ Start Time</label>
-                        <input type="text" id="startTime" placeholder="MM:SS" value="00:00">
-                        <div class="time-hint">Example: 01:30</div>
+        <!-- Upload Section -->
+        <div class="player-card" id="uploadCard">
+            <div class="player-header">
+                <h3><i class="fas fa-cloud-upload-alt"></i> Upload Your MP3</h3>
+            </div>
+            <div class="audio-player">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-music" style="font-size: 3rem; margin-bottom: 1rem; color: #a855f7;"></i>
+                    <p style="margin-bottom: 0.5rem;">Click or drag & drop your MP3 file</p>
+                    <small style="color: rgba(255,255,255,0.5);">Maximum 50MB · MP3 format only</small>
+                    <input type="file" id="fileInput" accept=".mp3,audio/mpeg" style="display: none;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Editor Section (Hidden initially) -->
+        <div class="player-card" id="editorCard" style="display: none;">
+            <div class="player-header">
+                <div class="file-info">
+                    <div class="file-name-display">
+                        <i class="fas fa-headphones"></i>
+                        <div class="file-details">
+                            <h3 id="audioFileName">Loading...</h3>
+                            <p id="audioFileSize">0 KB</p>
+                        </div>
                     </div>
-                    <div class="time-input">
-                        <label>⏸ End Time</label>
-                        <input type="text" id="endTime" placeholder="MM:SS">
-                        <div class="time-hint">Leave empty for end of file</div>
+                    <div class="duration-badge">
+                        <i class="far fa-clock"></i>
+                        <span id="totalDuration">00:00</span>
                     </div>
                 </div>
-                <button class="btn-primary" id="trimBtn">✂️ Trim MP3</button>
             </div>
+            
+            <div class="audio-player">
+                <!-- Audio Player -->
+                <audio id="audioPlayer" controls style="width: 100%;">
+                    <source src="" type="audio/mpeg">
+                </audio>
 
-            <!-- Progress -->
-            <div class="progress" id="progress">
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progressFill">0%</div>
+                <!-- Waveform Canvas -->
+                <div class="waveform-container" id="waveformContainer">
+                    <canvas id="waveformCanvas" width="1000" height="150"></canvas>
+                    <div id="selectionOverlay" class="selection-overlay" style="display: none;"></div>
+                </div>
+
+                <!-- Time Controls -->
+                <div class="time-display">
+                    <div class="time-box">
+                        <div class="time-label">START TIME</div>
+                        <div class="time-value">
+                            <input type="text" id="startTimeInput" value="00:00" style="text-align: center;">
+                        </div>
+                    </div>
+                    <div class="time-box">
+                        <div class="time-label">END TIME</div>
+                        <div class="time-value">
+                            <input type="text" id="endTimeInput" value="00:00" style="text-align: center;">
+                        </div>
+                    </div>
+                    <div class="time-box">
+                        <div class="time-label">SELECTED DURATION</div>
+                        <div class="time-value" id="selectedDuration">00:00</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="trimActionBtn">
+                        <i class="fas fa-cut"></i> Trim Selected Region
+                    </button>
+                    <button class="btn btn-secondary" id="resetSelectionBtn">
+                        <i class="fas fa-undo-alt"></i> Reset
+                    </button>
+                    <button class="btn btn-danger" id="clearAllBtn">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                </div>
+                <div class="action-buttons" id="downloadSection" style="display: none;">
+                    <button class="btn btn-success" id="downloadBtn">
+                        <i class="fas fa-download"></i> Download Trimmed MP3
+                    </button>
                 </div>
             </div>
-
-            <!-- Result -->
-            <div class="result" id="result">
-                <button class="btn-success" id="downloadBtn">⬇️ Download Trimmed MP3</button>
-                <div class="button-group">
-                    <button class="btn-danger" id="clearBtn">🗑️ Clear & Start Over</button>
-                </div>
-            </div>
-
-            <!-- Messages -->
-            <div class="message success" id="successMsg"></div>
-            <div class="message error" id="errorMsg"></div>
         </div>
     </div>
 
+    <!-- Progress Overlay -->
+    <div class="progress-overlay" id="progressOverlay">
+        <div class="progress-card">
+            <div class="spinner"></div>
+            <p id="progressText">Processing...</p>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle" style="color: #10b981;"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/wavesurfer.js@7"></script>
     <script>
-        // Get elements
+        let wavesurfer = null;
+        let currentFileId = null;
+        let currentDuration = 0;
+        let startTime = 0;
+        let endTime = 0;
+        let audioBlob = null;
+        let audioUrl = null;
+
+        // DOM Elements
         const uploadArea = document.getElementById('uploadArea');
         const fileInput = document.getElementById('fileInput');
-        const fileInfo = document.getElementById('fileInfo');
-        const fileName = document.getElementById('fileName');
-        const fileDuration = document.getElementById('fileDuration');
-        const trimControls = document.getElementById('trimControls');
-        const startTimeInput = document.getElementById('startTime');
-        const endTimeInput = document.getElementById('endTime');
-        const trimBtn = document.getElementById('trimBtn');
-        const progress = document.getElementById('progress');
-        const progressFill = document.getElementById('progressFill');
-        const result = document.getElementById('result');
+        const uploadCard = document.getElementById('uploadCard');
+        const editorCard = document.getElementById('editorCard');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const startTimeInput = document.getElementById('startTimeInput');
+        const endTimeInput = document.getElementById('endTimeInput');
+        const selectedDurationSpan = document.getElementById('selectedDuration');
+        const trimActionBtn = document.getElementById('trimActionBtn');
+        const resetSelectionBtn = document.getElementById('resetSelectionBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const downloadSection = document.getElementById('downloadSection');
         const downloadBtn = document.getElementById('downloadBtn');
-        const clearBtn = document.getElementById('clearBtn');
-        const successMsg = document.getElementById('successMsg');
-        const errorMsg = document.getElementById('errorMsg');
+        const progressOverlay = document.getElementById('progressOverlay');
+        const progressText = document.getElementById('progressText');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const audioFileName = document.getElementById('audioFileName');
+        const audioFileSize = document.getElementById('audioFileSize');
+        const totalDurationSpan = document.getElementById('totalDuration');
 
-        let currentFileId = null;
-        let currentDuration = null;
+        // Show toast message
+        function showToast(message, isError = false) {
+            toastMessage.textContent = message;
+            toast.style.borderLeftColor = isError ? '#ef4444' : '#10b981';
+            toast.querySelector('i').style.color = isError ? '#ef4444' : '#10b981';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
 
-        // Show message
-        function showMessage(msg, type) {
-            if (type === 'success') {
-                successMsg.textContent = msg;
-                successMsg.classList.add('show');
-                setTimeout(() => successMsg.classList.remove('show'), 3000);
+        // Show/hide progress
+        function showProgress(show, text = 'Processing...') {
+            progressText.textContent = text;
+            if (show) {
+                progressOverlay.classList.add('show');
             } else {
-                errorMsg.textContent = msg;
-                errorMsg.classList.add('show');
-                setTimeout(() => errorMsg.classList.remove('show'), 3000);
+                progressOverlay.classList.remove('show');
             }
         }
 
-        // Upload file function
+        // Format seconds to MM:SS
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Parse MM:SS to seconds
+        function parseTime(timeStr) {
+            const parts = timeStr.split(':');
+            if (parts.length === 2) {
+                return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+            }
+            return 0;
+        }
+
+        // Update selection display
+        function updateSelectionDisplay() {
+            startTimeInput.value = formatTime(startTime);
+            endTimeInput.value = formatTime(endTime);
+            const duration = endTime - startTime;
+            selectedDurationSpan.textContent = formatTime(duration);
+            
+            // Update audio player current time if playing
+            if (audioPlayer) {
+                audioPlayer.currentTime = startTime;
+            }
+        }
+
+        // Initialize waveform
+        function initWaveform(url) {
+            if (wavesurfer) {
+                wavesurfer.destroy();
+            }
+            
+            wavesurfer = WaveSurfer.create({
+                container: '#waveformCanvas',
+                waveColor: 'rgba(168, 85, 247, 0.3)',
+                progressColor: '#a855f7',
+                cursorColor: '#ec4899',
+                cursorWidth: 2,
+                height: 150,
+                responsive: true,
+                normalize: true,
+                barWidth: 2,
+                barGap: 1,
+                barRadius: 3
+            });
+            
+            wavesurfer.load(url);
+            
+            wavesurfer.on('ready', () => {
+                currentDuration = wavesurfer.getDuration();
+                endTime = currentDuration;
+                updateSelectionDisplay();
+                totalDurationSpan.textContent = formatTime(currentDuration);
+                
+                // Add click handler for seeking
+                wavesurfer.on('click', (e) => {
+                    const time = wavesurfer.getCurrentTime();
+                    if (Math.abs(time - startTime) < Math.abs(time - endTime)) {
+                        startTime = Math.min(time, endTime - 0.1);
+                        updateSelectionDisplay();
+                    } else {
+                        endTime = Math.max(time, startTime + 0.1);
+                        updateSelectionDisplay();
+                    }
+                    wavesurfer.seekTo(startTime / currentDuration);
+                });
+            });
+        }
+
+        // Upload file
         function uploadFile(file) {
-            console.log('Uploading file:', file.name);
+            showProgress(true, 'Uploading file...');
             
             const formData = new FormData();
             formData.append('audioFile', file);
@@ -383,148 +664,65 @@
             const xhr = new XMLHttpRequest();
             xhr.open('POST', 'upload', true);
             
-            xhr.upload.onprogress = function(e) {
-                if (e.lengthComputable) {
-                    const percent = Math.round((e.loaded / e.total) * 100);
-                    progress.classList.add('show');
-                    progressFill.style.width = percent + '%';
-                    progressFill.textContent = 'Uploading: ' + percent + '%';
-                }
-            };
-            
             xhr.onload = function() {
-                console.log('Response:', xhr.status, xhr.responseText);
                 if (xhr.status === 200) {
                     try {
                         const response = JSON.parse(xhr.responseText);
                         if (response.success) {
                             currentFileId = response.fileId;
                             currentDuration = response.duration;
+                            startTime = 0;
+                            endTime = currentDuration;
                             
-                            fileName.textContent = file.name;
-                            fileDuration.textContent = 'Duration: ' + formatTime(response.duration);
-                            fileInfo.classList.add('show');
-                            trimControls.classList.add('show');
-                            progress.classList.remove('show');
-                            
-                            if (!endTimeInput.value) {
-                                endTimeInput.value = formatTime(response.duration);
-                            }
-                            
-                            showMessage('File uploaded successfully!', 'success');
+                            // Create blob URL for audio
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                audioUrl = e.target.result;
+                                audioPlayer.src = audioUrl;
+                                initWaveform(audioUrl);
+                                
+                                // Update UI
+                                audioFileName.textContent = file.name;
+                                audioFileSize.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+                                totalDurationSpan.textContent = formatTime(currentDuration);
+                                updateSelectionDisplay();
+                                
+                                uploadCard.style.display = 'none';
+                                editorCard.style.display = 'block';
+                                showProgress(false);
+                                showToast('File loaded successfully!');
+                            };
+                            reader.readAsDataURL(file);
                         } else {
-                            showMessage(response.message || 'Upload failed', 'error');
-                            progress.classList.remove('show');
+                            showProgress(false);
+                            showToast(response.message || 'Upload failed', true);
                         }
                     } catch(e) {
-                        console.error('Parse error:', e);
-                        showMessage('Error processing response', 'error');
-                        progress.classList.remove('show');
+                        showProgress(false);
+                        showToast('Error processing response', true);
                     }
                 } else {
-                    showMessage('Upload failed. Server error: ' + xhr.status, 'error');
-                    progress.classList.remove('show');
+                    showProgress(false);
+                    showToast('Upload failed. Please try again.', true);
                 }
             };
             
             xhr.onerror = function() {
-                showMessage('Network error. Please check your connection.', 'error');
-                progress.classList.remove('show');
+                showProgress(false);
+                showToast('Network error. Please check your connection.', true);
             };
             
             xhr.send(formData);
         }
 
-        // Handle click on upload area
-        uploadArea.onclick = function(e) {
-            console.log('Upload area clicked');
-            fileInput.click();
-        };
-
-        // Handle file input change
-        fileInput.onchange = function(e) {
-            console.log('File input changed');
-            if (fileInput.files && fileInput.files.length > 0) {
-                const file = fileInput.files[0];
-                if (file.type === 'audio/mpeg' || file.name.toLowerCase().endsWith('.mp3')) {
-                    uploadFile(file);
-                } else {
-                    showMessage('Please select a valid MP3 file', 'error');
-                }
-            }
-        };
-
-        // Drag and drop
-        uploadArea.ondragover = function(e) {
-            e.preventDefault();
-            uploadArea.classList.add('drag-over');
-        };
-        
-        uploadArea.ondragleave = function(e) {
-            e.preventDefault();
-            uploadArea.classList.remove('drag-over');
-        };
-        
-        uploadArea.ondrop = function(e) {
-            e.preventDefault();
-            uploadArea.classList.remove('drag-over');
-            console.log('Drop event triggered');
-            
-            const files = e.dataTransfer.files;
-            if (files && files.length > 0) {
-                const file = files[0];
-                if (file.type === 'audio/mpeg' || file.name.toLowerCase().endsWith('.mp3')) {
-                    uploadFile(file);
-                } else {
-                    showMessage('Please drop a valid MP3 file', 'error');
-                }
-            }
-        };
-
-        // Trim button
-        trimBtn.onclick = function() {
-            const startTime = startTimeInput.value.trim();
-            let endTime = endTimeInput.value.trim();
-            
-            if (!startTime) {
-                showMessage('Please enter start time', 'error');
+        // Trim file
+        function trimFile() {
+            if (startTime >= endTime) {
+                showToast('Start time must be less than end time', true);
                 return;
             }
             
-            const startSeconds = timeToSeconds(startTime);
-            if (startSeconds === null) {
-                showMessage('Invalid start time format. Use MM:SS', 'error');
-                return;
-            }
-            
-            let endSeconds = null;
-            if (endTime) {
-                endSeconds = timeToSeconds(endTime);
-                if (endSeconds === null) {
-                    showMessage('Invalid end time format. Use MM:SS', 'error');
-                    return;
-                }
-                if (endSeconds <= startSeconds) {
-                    showMessage('End time must be greater than start time', 'error');
-                    return;
-                }
-                if (endSeconds > currentDuration) {
-                    showMessage('End time cannot exceed ' + formatTime(currentDuration), 'error');
-                    return;
-                }
-            } else {
-                endSeconds = currentDuration;
-            }
-            
-            if (startSeconds >= currentDuration) {
-                showMessage('Start time cannot exceed ' + formatTime(currentDuration), 'error');
-                return;
-            }
-            
-            result.classList.remove('show');
-            progress.classList.add('show');
-            progressFill.style.width = '0%';
-            progressFill.textContent = 'Trimming...';
+            showProgress(true, 'Trimming audio...');
             
             const xhr = new XMLHttpRequest();
             xhr.open('POST', 'trim', true);
@@ -535,82 +733,139 @@
                     try {
                         const response = JSON.parse(xhr.responseText);
                         if (response.success) {
-                            progressFill.style.width = '100%';
-                            progressFill.textContent = 'Complete!';
-                            setTimeout(() => {
-                                progress.classList.remove('show');
-                                result.classList.add('show');
-                                showMessage('MP3 trimmed successfully!', 'success');
-                            }, 500);
+                            showProgress(false);
+                            downloadSection.style.display = 'flex';
+                            showToast('Audio trimmed successfully!');
                         } else {
-                            progress.classList.remove('show');
-                            showMessage(response.message || 'Trim failed', 'error');
+                            showProgress(false);
+                            showToast(response.message || 'Trim failed', true);
                         }
                     } catch(e) {
-                        progress.classList.remove('show');
-                        showMessage('Error processing response', 'error');
+                        showProgress(false);
+                        showToast('Error processing response', true);
                     }
                 } else {
-                    progress.classList.remove('show');
-                    showMessage('Trim failed. Please try again.', 'error');
+                    showProgress(false);
+                    showToast('Trim failed. Please try again.', true);
                 }
             };
             
             xhr.onerror = function() {
-                progress.classList.remove('show');
-                showMessage('Network error during trimming', 'error');
+                showProgress(false);
+                showToast('Network error during trimming', true);
             };
             
-            xhr.send(`start=${startSeconds}&end=${endSeconds}`);
-        };
+            xhr.send(`start=${startTime}&end=${endTime}`);
+        }
 
-        // Download button
-        downloadBtn.onclick = function() {
+        // Download file
+        function downloadFile() {
             window.location.href = 'download';
-            showMessage('Download started!', 'success');
-        };
-        
-        // Clear button
-        clearBtn.onclick = function() {
+            showToast('Download started!');
+        }
+
+        // Reset selection
+        function resetSelection() {
+            startTime = 0;
+            endTime = currentDuration;
+            updateSelectionDisplay();
+            if (wavesurfer) {
+                wavesurfer.seekTo(0);
+            }
+            downloadSection.style.display = 'none';
+            showToast('Selection reset to full file');
+        }
+
+        // Clear all
+        function clearAll() {
+            if (wavesurfer) {
+                wavesurfer.destroy();
+                wavesurfer = null;
+            }
+            if (audioUrl) {
+                URL.revokeObjectURL(audioUrl);
+                audioUrl = null;
+            }
+            
             const xhr = new XMLHttpRequest();
             xhr.open('POST', 'clear', true);
-            xhr.onload = function() {
-                if (xhr.status === 200) {
-                    currentFileId = null;
-                    currentDuration = null;
-                    fileInfo.classList.remove('show');
-                    trimControls.classList.remove('show');
-                    result.classList.remove('show');
-                    progress.classList.remove('show');
-                    startTimeInput.value = '00:00';
-                    endTimeInput.value = '';
-                    fileInput.value = '';
-                    showMessage('Session cleared!', 'success');
-                }
-            };
             xhr.send();
-        };
-
-        // Helper functions
-        function formatTime(seconds) {
-            const mins = Math.floor(seconds / 60);
-            const secs = Math.floor(seconds % 60);
-            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            
+            uploadCard.style.display = 'block';
+            editorCard.style.display = 'none';
+            downloadSection.style.display = 'none';
+            fileInput.value = '';
+            showToast('Session cleared!');
         }
+
+        // Time input handlers
+        startTimeInput.addEventListener('change', () => {
+            let newTime = parseTime(startTimeInput.value);
+            if (isNaN(newTime)) newTime = 0;
+            newTime = Math.max(0, Math.min(newTime, endTime - 0.1));
+            startTime = newTime;
+            updateSelectionDisplay();
+            if (wavesurfer) {
+                wavesurfer.seekTo(startTime / currentDuration);
+            }
+        });
         
-        function timeToSeconds(timeStr) {
-            const parts = timeStr.split(':');
-            if (parts.length === 2) {
-                const mins = parseInt(parts[0]);
-                const secs = parseInt(parts[1]);
-                if (!isNaN(mins) && !isNaN(secs) && secs >= 0 && secs < 60) {
-                    return mins * 60 + secs;
+        endTimeInput.addEventListener('change', () => {
+            let newTime = parseTime(endTimeInput.value);
+            if (isNaN(newTime)) newTime = currentDuration;
+            newTime = Math.min(currentDuration, Math.max(newTime, startTime + 0.1));
+            endTime = newTime;
+            updateSelectionDisplay();
+        });
+
+        // Button handlers
+        trimActionBtn.addEventListener('click', trimFile);
+        resetSelectionBtn.addEventListener('click', resetSelection);
+        clearAllBtn.addEventListener('click', clearAll);
+        downloadBtn.addEventListener('click', downloadFile);
+        
+        // Upload handlers
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                const file = e.target.files[0];
+                if (file.type === 'audio/mpeg' || file.name.toLowerCase().endsWith('.mp3')) {
+                    uploadFile(file);
+                } else {
+                    showToast('Please select a valid MP3 file', true);
                 }
             }
-            return null;
-        }
+        });
         
-        console.log('Page loaded, upload area ready');
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#a855f7';
+            uploadArea.style.background = 'rgba(168, 85, 247, 0.1)';
+        });
+        
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(168, 85, 247, 0.5)';
+            uploadArea.style.background = 'rgba(255, 255, 255, 0.03)';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(168, 85, 247, 0.5)';
+            uploadArea.style.background = 'rgba(255, 255, 255, 0.03)';
+            
+            const files = e.dataTransfer.files;
+            if (files && files.length > 0) {
+                const file = files[0];
+                if (file.type === 'audio/mpeg' || file.name.toLowerCase().endsWith('.mp3')) {
+                    uploadFile(file);
+                } else {
+                    showToast('Please drop a valid MP3 file', true);
+                }
+            }
+        });
     </script>
 </body>
 </html>
