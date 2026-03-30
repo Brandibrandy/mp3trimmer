@@ -187,90 +187,48 @@
             width: 6px;
         }
 
-        /* Time Display - ENHANCED VISIBILITY */
-.time-display {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 1rem;
-    padding: 1.5rem;
-    background: rgba(0, 0, 0, 0.5);
-    border-radius: 1rem;
-    border: 1px solid rgba(168, 85, 247, 0.3);
-}
+        /* Time Display */
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 1rem;
+        }
 
-.time-box {
-    text-align: center;
-    flex: 1;
-}
+        .time-box {
+            text-align: center;
+            flex: 1;
+        }
 
-.time-label {
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.7);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 0.75rem;
-    font-weight: 600;
-}
+        .time-label {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
 
-.time-value {
-    font-size: 1.8rem;
-    font-weight: 800;
-    font-family: monospace;
-    color: #a855f7;
-    text-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
-}
+        .time-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: monospace;
+            color: #a855f7;
+        }
 
-.time-value input {
-    background: linear-gradient(135deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.5));
-    border: 2px solid rgba(168, 85, 247, 0.5);
-    color: #c084fc;
-    padding: 0.75rem 1rem;
-    border-radius: 0.75rem;
-    font-size: 1.5rem;
-    width: 140px;
-    text-align: center;
-    font-family: monospace;
-    font-weight: 800;
-    letter-spacing: 2px;
-    transition: all 0.3s;
-}
+        .time-value input {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: #a855f7;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 1.2rem;
+            width: 120px;
+            text-align: center;
+            font-family: monospace;
+        }
 
-.time-value input:focus {
-    outline: none;
-    border-color: #a855f7;
-    box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
-}
-
-#selectedDuration {
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.2));
-    padding: 0.75rem 1rem;
-    border-radius: 0.75rem;
-    font-size: 1.5rem;
-    font-weight: 800;
-    display: inline-block;
-    min-width: 120px;
-    border: 2px solid rgba(168, 85, 247, 0.5);
-    text-shadow: 0 0 5px rgba(168, 85, 247, 0.5);
-}
-
-/* Responsive adjustments for mobile */
-@media (max-width: 768px) {
-    .time-value input {
-        width: 100px;
-        font-size: 1.2rem;
-        padding: 0.5rem;
-    }
-    
-    #selectedDuration {
-        font-size: 1.2rem;
-        padding: 0.5rem;
-        min-width: 90px;
-    }
-    
-    .time-label {
-        font-size: 0.7rem;
-    }
-}
         /* Action Buttons */
         .action-buttons {
             display: flex;
@@ -412,7 +370,10 @@
             .action-buttons {
                 flex-direction: column;
             }
-            
+            .time-value input {
+                width: 90px;
+                font-size: 1rem;
+            }
         }
     </style>
 </head>
