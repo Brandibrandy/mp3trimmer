@@ -1130,12 +1130,7 @@ $('downloadBtn').addEventListener('click', downloadFile);
 /* ═══════════════════════════════════════════════
    FILE INPUT BINDINGS
 ═══════════════════════════════════════════════ */
-uploadArea.addEventListener('click', function(e) {
-    if (e.target !== fileInput) fileInput.click();
-});
-
-// Prevent input click bubbling back to uploadArea (avoids double-trigger loop)
-fileInput.addEventListener('click', e => e.stopPropagation());
+uploadArea.addEventListener('click', () => fileInput.click());
 
 fileInput.addEventListener('change', e => {
     if (e.target.files && e.target.files.length > 0) {
