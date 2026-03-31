@@ -573,8 +573,8 @@
                 <div class="upload-icon"><i class="fas fa-music"></i></div>
                 <h4>Drop your MP3 here</h4>
                 <p>or click to browse &mdash; max 50 MB &bull; MP3 only</p>
+                <input type="file" id="fileInput" accept=".mp3,audio/mpeg" style="display:none;">
             </div>
-            <input type="file" id="fileInput" accept=".mp3,audio/mpeg" style="display:none;">
         </div>
     </div>
 
@@ -1130,7 +1130,12 @@ $('downloadBtn').addEventListener('click', downloadFile);
 /* ═══════════════════════════════════════════════
    FILE INPUT BINDINGS
 ═══════════════════════════════════════════════ */
-uploadArea.addEventListener('click', () => fileInput.click());
+uploadArea.addEventListener('click', function(e) {
+    if (e.target !== fileInput) fileInput.click();
+});
+
+// Prevent input click bubbling back to uploadArea (avoids double-trigger loop)
+fileInput.addEventListener('click', e => e.stopPropagation());
 
 fileInput.addEventListener('change', e => {
     if (e.target.files && e.target.files.length > 0) {
