@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
     <title>MP3 Trimmer Pro - Professional Audio Editor</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -19,6 +19,8 @@
             background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
             min-height: 100vh;
             color: #fff;
+            padding: 0;
+            margin: 0;
         }
 
         .navbar {
@@ -37,6 +39,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
         }
 
         .logo {
@@ -51,25 +55,71 @@
             color: transparent;
         }
 
+        .logo i {
+            font-size: 1.8rem;
+            background: none;
+            -webkit-background-clip: unset;
+            color: #a855f7;
+        }
+
+        .file-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+        }
+
         .main-container {
             max-width: 1400px;
             margin: 0 auto;
-            padding: 2rem;
+            padding: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            .nav-container {
+                padding: 0.75rem 1rem;
+            }
+            .logo {
+                font-size: 1.2rem;
+            }
+            .logo i {
+                font-size: 1.4rem;
+            }
+            .file-status {
+                font-size: 0.75rem;
+                padding: 0.35rem 0.75rem;
+            }
         }
 
         .hero {
             text-align: center;
-            margin-bottom: 3rem;
+            margin-bottom: 2rem;
+            padding: 0 1rem;
         }
 
         .hero h1 {
-            font-size: 3rem;
+            font-size: 2.5rem;
             font-weight: 800;
             background: linear-gradient(135deg, #fff, #a855f7);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            margin-bottom: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 1.6rem;
+            }
+            .hero p {
+                font-size: 0.85rem;
+            }
         }
 
         .hero p {
@@ -79,16 +129,22 @@
         .player-card {
             background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(20px);
-            border-radius: 2rem;
+            border-radius: 1.5rem;
             border: 1px solid rgba(255, 255, 255, 0.1);
             overflow: hidden;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
         }
 
         .player-header {
-            padding: 1.5rem;
+            padding: 1.25rem 1.5rem;
             background: rgba(0, 0, 0, 0.3);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .player-header {
+                padding: 1rem;
+            }
         }
 
         .file-info {
@@ -103,35 +159,63 @@
             display: flex;
             align-items: center;
             gap: 12px;
+            flex: 1;
+            min-width: 0;
         }
 
         .file-name-display i {
-            font-size: 2rem;
+            font-size: 1.8rem;
             color: #a855f7;
+            flex-shrink: 0;
+        }
+
+        .file-details {
+            overflow: hidden;
+        }
+
+        .file-details h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-details p {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
         }
 
         .duration-badge {
             background: rgba(168, 85, 247, 0.2);
-            padding: 0.5rem 1rem;
+            padding: 0.4rem 0.8rem;
             border-radius: 2rem;
             border: 1px solid rgba(168, 85, 247, 0.3);
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
         }
 
         .audio-player {
-            padding: 2rem;
+            padding: 1.5rem;
             background: rgba(0, 0, 0, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .audio-player {
+                padding: 1rem;
+            }
         }
 
         audio {
             width: 100%;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
             border-radius: 1rem;
         }
 
         .waveform-container {
             position: relative;
-            margin: 2rem 0;
+            margin: 1.5rem 0;
             background: rgba(0, 0, 0, 0.3);
             border-radius: 1rem;
             padding: 1rem;
@@ -140,15 +224,28 @@
             touch-action: none;
         }
 
+        @media (max-width: 768px) {
+            .waveform-container {
+                padding: 0.75rem;
+                margin: 1rem 0;
+            }
+        }
+
         #waveform {
             width: 100%;
-            height: 150px;
+            height: 120px;
             cursor: crosshair;
+        }
+
+        @media (max-width: 768px) {
+            #waveform {
+                height: 100px;
+            }
         }
 
         .selection-overlay {
             position: absolute;
-            height: 150px;
+            height: 120px;
             background: rgba(168, 85, 247, 0.35);
             border: 2px solid #a855f7;
             top: 1rem;
@@ -157,15 +254,29 @@
             z-index: 10;
         }
 
+        @media (max-width: 768px) {
+            .selection-overlay {
+                height: 100px;
+                top: 0.75rem;
+            }
+        }
+
         .selection-handle {
             position: absolute;
             width: 5px;
-            height: 150px;
+            height: 120px;
             background: #ec4899;
             cursor: ew-resize;
             top: 1rem;
             z-index: 20;
             border-radius: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .selection-handle {
+                height: 100px;
+                top: 0.75rem;
+            }
         }
 
         .selection-handle::before {
@@ -184,12 +295,11 @@
             right: -10px;
         }
 
-        /* Touch-friendly handle area */
         .selection-handle::after {
             content: '';
             position: absolute;
             width: 30px;
-            height: 150px;
+            height: 120px;
             left: -12px;
             top: 0;
         }
@@ -199,53 +309,100 @@
             right: -12px;
         }
 
-        /* Playback Cursor - MOVING POINTER */
+        /* Playback Cursor - Enhanced */
         .playback-cursor {
             position: absolute;
             width: 3px;
-            height: 150px;
-            background: #ffffff;
+            height: 120px;
+            background: linear-gradient(180deg, #ff4444, #ffffff, #ff4444);
             top: 1rem;
             z-index: 25;
             pointer-events: none;
             border-radius: 2px;
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
-            transition: left 0.05s linear;
+            box-shadow: 0 0 12px rgba(255, 68, 68, 0.6);
+            transition: left 0.03s linear;
+        }
+
+        @media (max-width: 768px) {
+            .playback-cursor {
+                height: 100px;
+                top: 0.75rem;
+            }
         }
 
         .playback-cursor::before {
             content: '🔴';
             position: absolute;
             left: -8px;
-            top: -25px;
-            font-size: 12px;
+            top: -28px;
+            font-size: 14px;
             color: #ff4444;
-            filter: drop-shadow(0 0 3px rgba(255,68,68,0.5));
+            filter: drop-shadow(0 0 4px rgba(255,68,68,0.8));
         }
 
         .playback-cursor::after {
             content: '';
             position: absolute;
             left: -1px;
-            bottom: -15px;
+            bottom: -12px;
             width: 5px;
-            height: 15px;
-            background: #ffffff;
+            height: 12px;
+            background: #ff4444;
             border-radius: 2px;
+        }
+
+        /* Floating Time Indicator */
+        .time-tooltip {
+            position: fixed;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: monospace;
+            letter-spacing: 1px;
+            border: 1px solid rgba(168, 85, 247, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+            z-index: 100;
+            white-space: nowrap;
+            transition: opacity 0.1s ease;
+        }
+
+        .time-tooltip i {
+            margin-right: 6px;
+            font-size: 0.8rem;
+            color: #a855f7;
+        }
+
+        @media (max-width: 768px) {
+            .time-tooltip {
+                padding: 0.35rem 0.8rem;
+                font-size: 0.75rem;
+            }
         }
 
         .action-buttons {
             display: flex;
             gap: 1rem;
-            margin-top: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
         }
 
         .btn {
             flex: 1;
-            padding: 1rem;
+            padding: 0.875rem;
             border: none;
             border-radius: 1rem;
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s;
@@ -253,6 +410,13 @@
             align-items: center;
             justify-content: center;
             gap: 0.75rem;
+        }
+
+        @media (max-width: 768px) {
+            .btn {
+                padding: 0.75rem;
+                font-size: 0.9rem;
+            }
         }
 
         .btn-primary {
@@ -284,11 +448,23 @@
         .upload-area {
             border: 2px dashed rgba(168, 85, 247, 0.5);
             border-radius: 1.5rem;
-            padding: 3rem;
+            padding: 2.5rem;
             text-align: center;
             cursor: pointer;
             transition: all 0.3s;
             background: rgba(255, 255, 255, 0.03);
+        }
+
+        @media (max-width: 768px) {
+            .upload-area {
+                padding: 2rem;
+            }
+            .upload-area i {
+                font-size: 2.5rem !important;
+            }
+            .upload-area p {
+                font-size: 0.9rem;
+            }
         }
 
         .upload-area:hover {
@@ -318,7 +494,7 @@
             padding: 2rem;
             border-radius: 1.5rem;
             text-align: center;
-            min-width: 300px;
+            min-width: 280px;
         }
 
         .spinner {
@@ -341,7 +517,7 @@
             right: 2rem;
             background: rgba(0, 0, 0, 0.9);
             backdrop-filter: blur(10px);
-            padding: 1rem 1.5rem;
+            padding: 0.875rem 1.5rem;
             border-radius: 1rem;
             border-left: 4px solid #a855f7;
             display: none;
@@ -356,26 +532,6 @@
         @keyframes slideIn {
             from { transform: translateX(100%); opacity: 0; }
             to { transform: translateX(0); opacity: 1; }
-        }
-
-        /* Mobile responsive */
-        @media (max-width: 768px) {
-            .main-container { padding: 1rem; }
-            .hero h1 { font-size: 1.8rem; }
-            .action-buttons { flex-direction: column; }
-            .selection-handle::before { font-size: 10px; top: -15px; }
-            .selection-handle::after {
-                width: 40px;
-                left: -15px;
-            }
-            .selection-handle.right::after {
-                right: -15px;
-            }
-            .playback-cursor::before {
-                font-size: 10px;
-                top: -20px;
-                left: -5px;
-            }
         }
     </style>
 </head>
@@ -396,7 +552,7 @@
     <div class="main-container">
         <div class="hero">
             <h1>Professional Audio Trimmer</h1>
-            <p>Tap and drag on waveform to select region | Drag pink handles to adjust | 🔴 Cursor follows playback</p>
+            <p>🎵 Tap and drag on waveform to select | Drag pink handles to adjust | 🔴 Cursor follows playback with time indicator</p>
         </div>
 
         <!-- Upload Section -->
@@ -490,8 +646,8 @@
     let isDraggingRight = false;
     let isDraggingWave = false;
     let dragOriginTime = 0;
-    let updateInterval = null;
     let animationFrameId = null;
+    let timeTooltip = null;
 
     // DOM Elements
     const uploadArea = document.getElementById('uploadArea');
@@ -516,6 +672,38 @@
     const rightHandle = document.getElementById('rightHandle');
     const playbackCursor = document.getElementById('playbackCursor');
     const waveformDiv = document.getElementById('waveform');
+
+    // Create floating time tooltip
+    function createTimeTooltip() {
+        if (!timeTooltip) {
+            timeTooltip = document.createElement('div');
+            timeTooltip.className = 'time-tooltip';
+            timeTooltip.style.display = 'none';
+            document.body.appendChild(timeTooltip);
+        }
+        return timeTooltip;
+    }
+
+    function showTimeTooltip(timeInSeconds, x, y) {
+        const tooltip = createTimeTooltip();
+        const formattedTime = formatSimpleTime(timeInSeconds);
+        tooltip.innerHTML = `<i class="fas fa-clock"></i> ${formattedTime}`;
+        tooltip.style.display = 'block';
+        tooltip.style.left = (x + 15) + 'px';
+        tooltip.style.top = (y - 40) + 'px';
+        
+        // Auto hide after 1.5 seconds
+        clearTimeout(window.tooltipTimeout);
+        window.tooltipTimeout = setTimeout(() => {
+            if (tooltip) tooltip.style.display = 'none';
+        }, 1500);
+    }
+
+    function hideTimeTooltip() {
+        if (timeTooltip) {
+            timeTooltip.style.display = 'none';
+        }
+    }
 
     function showToast(message, isError = false) {
         toastMessage.textContent = message;
@@ -550,7 +738,7 @@
         return `${mins}:${remainingSecs.toString().padStart(2, '0')}`;
     }
 
-    // Update playback cursor position based on current audio time
+    // Update playback cursor position with floating time indicator
     function updatePlaybackCursor() {
         if (!currentDuration || currentDuration <= 0) return;
         if (!playbackCursor) return;
@@ -560,18 +748,20 @@
         
         const currentTime = audioPlayer.currentTime;
         
-        // Only show cursor if audio is playing or paused within selection
         if (currentTime >= startTime && currentTime <= endTime) {
             playbackCursor.style.display = 'block';
             const cursorPx = (currentTime / currentDuration) * waveformRect.width;
             playbackCursor.style.left = cursorPx + 'px';
+            
+            // Update time tooltip at cursor position
+            const cursorX = waveformRect.left + cursorPx;
+            const cursorY = waveformRect.top;
+            showTimeTooltip(currentTime, cursorX, cursorY);
         } else if (currentTime < startTime) {
-            // If before selection, show at start
             const startPx = (startTime / currentDuration) * waveformRect.width;
             playbackCursor.style.left = startPx + 'px';
             playbackCursor.style.display = 'block';
         } else if (currentTime > endTime) {
-            // If after selection, show at end
             const endPx = (endTime / currentDuration) * waveformRect.width;
             playbackCursor.style.left = endPx + 'px';
             playbackCursor.style.display = 'block';
@@ -594,7 +784,7 @@
         animate();
     }
 
-    // Update audio player current time display
+    // Update audio player current time
     function updateAudioPlayerTime() {
         if (audioPlayer) {
             if (audioPlayer.currentTime !== startTime) {
@@ -603,7 +793,7 @@
         }
     }
 
-    // Update the total duration badge to show end time
+    // Update the total duration badge
     function updateDurationBadge() {
         if (totalDurationSpan && endTime > 0) {
             totalDurationSpan.textContent = formatSimpleTime(endTime);
@@ -632,11 +822,8 @@
             rightHandle.style.left = rightPx + 'px';
         }
         
-        // Update audio player time when left handle moves
         updateAudioPlayerTime();
-        // Update duration badge when right handle moves
         updateDurationBadge();
-        // Update playback cursor
         updatePlaybackCursor();
     }
 
@@ -671,7 +858,7 @@
             progressColor: '#a855f7',
             cursorColor: '#ec4899',
             cursorWidth: 2,
-            height: 150,
+            height: 120,
             responsive: true,
             normalize: true,
             barWidth: 2,
@@ -689,7 +876,6 @@
             updateWaveformOverlay();
             console.log('Waveform ready - Duration:', currentDuration, 'seconds');
             
-            // Start cursor animation
             startCursorAnimation();
         });
 
@@ -751,6 +937,7 @@
         isDraggingRight = false;
         isDraggingWave = false;
         document.body.style.cursor = '';
+        hideTimeTooltip();
     }
 
     // Drag handle functionality
@@ -769,7 +956,6 @@
             document.body.style.cursor = 'ew-resize';
         });
 
-        // Touch events for mobile
         leftHandle.addEventListener('touchstart', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -935,9 +1121,6 @@
             URL.revokeObjectURL(audioUrl);
             audioUrl = null;
         }
-        if (updateInterval) {
-            clearInterval(updateInterval);
-        }
         if (animationFrameId) {
             cancelAnimationFrame(animationFrameId);
         }
@@ -1004,7 +1187,10 @@
     // Initialize drag handles
     initDragHandles();
 
-    console.log('Application initialized - Playback cursor follows audio');
+    // Create time tooltip
+    createTimeTooltip();
+
+    console.log('Application initialized - Playback cursor with floating time indicator');
 </script>
 </body>
 </html>
