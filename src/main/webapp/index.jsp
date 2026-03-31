@@ -648,6 +648,7 @@
     let dragOriginTime = 0;
     let animationFrameId = null;
     let timeTooltip = null;
+    let lastTooltipTime = 0;
 
     // DOM Elements
     const uploadArea = document.getElementById('uploadArea');
@@ -679,6 +680,8 @@
             timeTooltip = document.createElement('div');
             timeTooltip.className = 'time-tooltip';
             timeTooltip.style.display = 'none';
+            timeTooltip.style.position = 'fixed';
+            timeTooltip.style.zIndex = '10000';
             document.body.appendChild(timeTooltip);
         }
         return timeTooltip;
@@ -687,12 +690,25 @@
     function showTimeTooltip(timeInSeconds, x, y) {
         const tooltip = createTimeTooltip();
         const formattedTime = formatSimpleTime(timeInSeconds);
-        tooltip.innerHTML = `<i class="fas fa-clock"></i> ${formattedTime}`;
+        tooltip.innerHTML = `<i class="fas fa-play"></i> ${formattedTime}`;
         tooltip.style.display = 'block';
-        tooltip.style.left = (x + 15) + 'px';
-        tooltip.style.top = (y - 40) + 'px';
         
-        // Auto hide after 1.5 seconds
+        // Position the tooltip above the cursor
+        let leftPos = x + 15;
+        let topPos = y - 45;
+        
+        // Prevent going off screen
+        if (leftPos + 100 > window.innerWidth) {
+            leftPos = x - 100;
+        }
+        if (topPos < 10) {
+            topPos = y + 20;
+        }
+        
+        tooltip.style.left = leftPos + 'px';
+        tooltip.style.top = topPos + 'px';
+        
+        // Hide after 1.5 seconds
         clearTimeout(window.tooltipTimeout);
         window.tooltipTimeout = setTimeout(() => {
             if (tooltip) tooltip.style.display = 'none';
@@ -748,25 +764,21 @@
         
         const currentTime = audioPlayer.currentTime;
         
-        if (currentTime >= startTime && currentTime <= endTime) {
-            playbackCursor.style.display = 'block';
-            const cursorPx = (currentTime / currentDuration) * waveformRect.width;
-            playbackCursor.style.left = cursorPx + 'px';
-            
-            // Update time tooltip at cursor position
-            const cursorX = waveformRect.left + cursorPx;
-            const cursorY = waveformRect.top;
+        // Calculate cursor position
+        let cursorPx = (currentTime / currentDuration) * waveformRect.width;
+        cursorPx = Math.max(0, Math.min(cursorPx, waveformRect.width));
+        
+        playbackCursor.style.display = 'block';
+        playbackCursor.style.left = cursorPx + 'px';
+        
+        // Show time tooltip with current time at cursor position
+        const cursorX = waveformRect.left + cursorPx;
+        const cursorY = waveformRect.top;
+        
+        // Only show tooltip when audio is playing or when cursor moves significantly
+        if (!audioPlayer.paused || Math.abs(currentTime - lastTooltipTime) > 0.5) {
             showTimeTooltip(currentTime, cursorX, cursorY);
-        } else if (currentTime < startTime) {
-            const startPx = (startTime / currentDuration) * waveformRect.width;
-            playbackCursor.style.left = startPx + 'px';
-            playbackCursor.style.display = 'block';
-        } else if (currentTime > endTime) {
-            const endPx = (endTime / currentDuration) * waveformRect.width;
-            playbackCursor.style.left = endPx + 'px';
-            playbackCursor.style.display = 'block';
-        } else {
-            playbackCursor.style.display = 'block';
+            lastTooltipTime = currentTime;
         }
     }
 
@@ -787,7 +799,7 @@
     // Update audio player current time
     function updateAudioPlayerTime() {
         if (audioPlayer) {
-            if (audioPlayer.currentTime !== startTime) {
+            if (Math.abs(audioPlayer.currentTime - startTime) > 0.01) {
                 audioPlayer.currentTime = startTime;
             }
         }
@@ -905,6 +917,10 @@
             endTime = dragOriginTime + 0.05;
             if (endTime > currentDuration) endTime = currentDuration;
             updateWaveformOverlay();
+            
+            // Show time tooltip on drag
+            const rect = waveformDiv.getBoundingClientRect();
+            showTimeTooltip(dragOriginTime, clientX, rect.top);
         }
         e.preventDefault();
     }
@@ -914,10 +930,16 @@
         const clientX = e.clientX || (e.touches && e.touches[0]?.clientX);
         if (!clientX) return;
         
+        const rect = waveformDiv.getBoundingClientRect();
+        
         if (isDraggingLeft) {
             updateTimeFromPosition(clientX, true);
+            const time = clientXToTime(clientX);
+            showTimeTooltip(time, clientX, rect.top);
         } else if (isDraggingRight) {
             updateTimeFromPosition(clientX, false);
+            const time = clientXToTime(clientX);
+            showTimeTooltip(time, clientX, rect.top);
         } else if (isDraggingWave) {
             const t = clientXToTime(clientX);
             if (t >= dragOriginTime) {
@@ -928,6 +950,7 @@
                 endTime = dragOriginTime;
             }
             updateWaveformOverlay();
+            showTimeTooltip(t, clientX, rect.top);
         }
     }
 
@@ -937,7 +960,7 @@
         isDraggingRight = false;
         isDraggingWave = false;
         document.body.style.cursor = '';
-        hideTimeTooltip();
+        setTimeout(() => hideTimeTooltip(), 500);
     }
 
     // Drag handle functionality
@@ -947,6 +970,10 @@
             e.stopPropagation();
             isDraggingLeft = true;
             document.body.style.cursor = 'ew-resize';
+            
+            // Show time tooltip on handle drag start
+            const rect = waveformDiv.getBoundingClientRect();
+            showTimeTooltip(startTime, e.clientX, rect.top);
         });
 
         rightHandle.addEventListener('mousedown', (e) => {
@@ -954,6 +981,10 @@
             e.stopPropagation();
             isDraggingRight = true;
             document.body.style.cursor = 'ew-resize';
+            
+            // Show time tooltip on handle drag start
+            const rect = waveformDiv.getBoundingClientRect();
+            showTimeTooltip(endTime, e.clientX, rect.top);
         });
 
         leftHandle.addEventListener('touchstart', (e) => {
@@ -973,6 +1004,21 @@
     if (waveformDiv) {
         waveformDiv.addEventListener('mousedown', startWaveDrag);
         waveformDiv.addEventListener('touchstart', startWaveDrag, { passive: false });
+        
+        // Show time on hover over waveform
+        waveformDiv.addEventListener('mousemove', (e) => {
+            if (!isDraggingLeft && !isDraggingRight && !isDraggingWave) {
+                const time = clientXToTime(e.clientX);
+                const rect = waveformDiv.getBoundingClientRect();
+                showTimeTooltip(time, e.clientX, rect.top);
+            }
+        });
+        
+        waveformDiv.addEventListener('mouseleave', () => {
+            if (!isDraggingLeft && !isDraggingRight && !isDraggingWave) {
+                setTimeout(() => hideTimeTooltip(), 300);
+            }
+        });
     }
 
     document.addEventListener('mousemove', onDragMove);
