@@ -573,8 +573,8 @@
                 <div class="upload-icon"><i class="fas fa-music"></i></div>
                 <h4>Drop your MP3 here</h4>
                 <p>or click to browse &mdash; max 50 MB &bull; MP3 only</p>
-                <input type="file" id="fileInput" accept=".mp3,audio/mpeg" style="display:none;">
             </div>
+            <input type="file" id="fileInput" accept=".mp3,audio/mpeg" style="display:none;">
         </div>
     </div>
 
@@ -1130,19 +1130,17 @@ $('downloadBtn').addEventListener('click', downloadFile);
 /* ═══════════════════════════════════════════════
    FILE INPUT BINDINGS
 ═══════════════════════════════════════════════ */
-uploadArea.addEventListener('click', e => {
-    // Don't re-trigger if the click came from the input itself
-    if (e.target === fileInput) return;
-    fileInput.click();
-});
-
-fileInput.addEventListener('click', e => {
-    // Stop the click from bubbling up to uploadArea (prevents infinite loop)
-    e.stopPropagation();
-});
+uploadArea.addEventListener('click', () => fileInput.click());
 
 fileInput.addEventListener('change', e => {
-    if (e.target.files && e.target.files.length > 0) uploadFile(e.target.files[0]);
+    if (e.target.files && e.target.files.length > 0) {
+        const file = e.target.files[0];
+        if (file.type === 'audio/mpeg' || file.name.toLowerCase().endsWith('.mp3')) {
+            uploadFile(file);
+        } else {
+            showToast('Please select a valid MP3 file', true);
+        }
+    }
 });
 
 uploadArea.addEventListener('dragover', e => {
