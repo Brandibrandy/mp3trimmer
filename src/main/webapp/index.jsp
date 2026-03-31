@@ -506,7 +506,7 @@
     let dragOriginTime = 0;
     let updateInterval = null;
 
-    // DOM Elements — identical to original
+    // DOM Elements
     const uploadArea = document.getElementById('uploadArea');
     const fileInput = document.getElementById('fileInput');
     const uploadCard = document.getElementById('uploadCard');
@@ -531,8 +531,8 @@
     const leftHandle = document.getElementById('leftHandle');
     const rightHandle = document.getElementById('rightHandle');
     const waveformContainer = document.getElementById('waveformContainer');
+    const waveformDiv = document.getElementById('waveform');
 
-    // ── Identical to original ──
     function showToast(message, isError = false) {
         toastMessage.textContent = message;
         toast.style.borderLeftColor = isError ? '#ef4444' : '#10b981';
@@ -558,31 +558,43 @@
         return `${mins.toString().padStart(2, '0')}:${remainingSecs.toString().padStart(2, '0')}`;
     }
 
-    // ── FIXED: reads startTime/endTime and writes to all three displays ──
+    // Update time displays
     function updateTimeDisplays() {
-        startTimeInput.value = formatTime(startTime);
-        endTimeInput.value   = formatTime(endTime);
-        selectedDurationSpan.textContent = formatTime(endTime - startTime);
+        if (!startTimeInput || !endTimeInput || !selectedDurationSpan) return;
+        
+        const startFormatted = formatTime(startTime);
+        const endFormatted = formatTime(endTime);
+        const durationFormatted = formatTime(endTime - startTime);
+        
+        startTimeInput.value = startFormatted;
+        endTimeInput.value = endFormatted;
+        selectedDurationSpan.textContent = durationFormatted;
+        
+        console.log('Time Displays - Start:', startFormatted, 'End:', endFormatted, 'Duration:', durationFormatted);
     }
 
-    // ── FIXED: positions overlay and handles from startTime/endTime ──
+    // Update waveform overlay
     function updateWaveformOverlay() {
         if (!currentDuration || currentDuration <= 0) return;
-        const waveformRect = document.getElementById('waveform').getBoundingClientRect();
+        
+        const waveformRect = waveformDiv.getBoundingClientRect();
         if (waveformRect.width <= 0) return;
 
-        const leftPx  = (startTime / currentDuration) * waveformRect.width;
-        const rightPx = (endTime   / currentDuration) * waveformRect.width;
+        const leftPx = (startTime / currentDuration) * waveformRect.width;
+        const rightPx = (endTime / currentDuration) * waveformRect.width;
+        
+        // Only update if values are valid
+        if (!isNaN(leftPx) && !isNaN(rightPx) && rightPx > leftPx) {
+            selectionOverlay.style.display = 'block';
+            selectionOverlay.style.left = leftPx + 'px';
+            selectionOverlay.style.width = (rightPx - leftPx) + 'px';
 
-        selectionOverlay.style.display = 'block';
-        selectionOverlay.style.left    = leftPx + 'px';
-        selectionOverlay.style.width   = (rightPx - leftPx) + 'px';
+            leftHandle.style.display = 'block';
+            leftHandle.style.left = leftPx + 'px';
 
-        leftHandle.style.display = 'block';
-        leftHandle.style.left    = leftPx + 'px';
-
-        rightHandle.style.display = 'block';
-        rightHandle.style.left    = rightPx + 'px';
+            rightHandle.style.display = 'block';
+            rightHandle.style.left = rightPx + 'px';
+        }
     }
 
     function updateAllUI() {
@@ -590,15 +602,15 @@
         updateWaveformOverlay();
     }
 
-    // Convert a mouse/touch clientX into an audio time value
+    // Convert clientX to time in seconds
     function clientXToTime(clientX) {
-        const rect = document.getElementById('waveform').getBoundingClientRect();
+        const rect = waveformDiv.getBoundingClientRect();
         let x = clientX - rect.left;
         x = Math.max(0, Math.min(x, rect.width));
         return (x / rect.width) * currentDuration;
     }
 
-    // ── FIXED: used by handle drags ──
+    // Update time from handle drag
     function updateTimeFromPosition(clientX, isLeftHandle) {
         const time = clientXToTime(clientX);
         if (isLeftHandle) {
@@ -629,8 +641,7 @@
             normalize: true,
             barWidth: 2,
             barGap: 1,
-            barRadius: 3,
-            interact: false  // we handle all mouse events ourselves
+            barRadius: 3
         });
 
         wavesurfer.load(url);
@@ -638,10 +649,10 @@
         wavesurfer.on('ready', () => {
             currentDuration = wavesurfer.getDuration();
             startTime = 0;
-            endTime   = currentDuration;
+            endTime = currentDuration;
             totalDurationSpan.textContent = formatTime(currentDuration);
             updateAllUI();
-            console.log('Waveform ready - Duration:', currentDuration);
+            console.log('Waveform ready - Duration:', currentDuration, 'seconds');
         });
 
         window.addEventListener('resize', () => {
@@ -649,34 +660,57 @@
         });
     }
 
-    // ── NEW: drag on waveform to create a selection ──
-    waveformContainer.addEventListener('mousedown', (e) => {
-        if (e.target === leftHandle  || leftHandle.contains(e.target))  return;
-        if (e.target === rightHandle || rightHandle.contains(e.target)) return;
+    // Drag on waveform to create selection
+    function startWaveDrag(e) {
         if (!currentDuration) return;
-
+        
+        // Check if clicking on handles
+        const isLeft = e.target === leftHandle || leftHandle.contains(e.target);
+        const isRight = e.target === rightHandle || rightHandle.contains(e.target);
+        if (isLeft || isRight) return;
+        
         isDraggingWave = true;
-        dragOriginTime = clientXToTime(e.clientX);
-        startTime      = dragOriginTime;
-        endTime        = dragOriginTime + 0.05;
-        updateAllUI();
+        const clientX = e.clientX || (e.touches && e.touches[0]?.clientX);
+        if (clientX) {
+            dragOriginTime = clientXToTime(clientX);
+            startTime = dragOriginTime;
+            endTime = dragOriginTime + 0.05;
+            updateAllUI();
+        }
         e.preventDefault();
-    });
+    }
 
-    waveformContainer.addEventListener('touchstart', (e) => {
-        if (e.target === leftHandle  || leftHandle.contains(e.target))  return;
-        if (e.target === rightHandle || rightHandle.contains(e.target)) return;
-        if (!currentDuration || !e.touches[0]) return;
+    // Handle drag movement
+    function onDragMove(e) {
+        const clientX = e.clientX || (e.touches && e.touches[0]?.clientX);
+        if (!clientX) return;
+        
+        if (isDraggingLeft) {
+            updateTimeFromPosition(clientX, true);
+        } else if (isDraggingRight) {
+            updateTimeFromPosition(clientX, false);
+        } else if (isDraggingWave) {
+            const t = clientXToTime(clientX);
+            if (t >= dragOriginTime) {
+                startTime = dragOriginTime;
+                endTime = Math.min(t, currentDuration);
+            } else {
+                startTime = Math.max(t, 0);
+                endTime = dragOriginTime;
+            }
+            updateAllUI();
+        }
+    }
 
-        isDraggingWave = true;
-        dragOriginTime = clientXToTime(e.touches[0].clientX);
-        startTime      = dragOriginTime;
-        endTime        = dragOriginTime + 0.05;
-        updateAllUI();
-        e.preventDefault();
-    }, { passive: false });
+    // End drag
+    function endDrag() {
+        isDraggingLeft = false;
+        isDraggingRight = false;
+        isDraggingWave = false;
+        document.body.style.cursor = '';
+    }
 
-    // Drag handle functionality — original initDragHandles, unchanged
+    // Drag handle functionality
     function initDragHandles() {
         leftHandle.addEventListener('mousedown', (e) => {
             e.preventDefault();
@@ -704,60 +738,20 @@
             e.stopPropagation();
             isDraggingRight = true;
         }, { passive: false });
-
-        document.addEventListener('mousemove', (e) => {
-            if (isDraggingLeft) {
-                updateTimeFromPosition(e.clientX, true);
-            } else if (isDraggingRight) {
-                updateTimeFromPosition(e.clientX, false);
-            } else if (isDraggingWave) {
-                const t = clientXToTime(e.clientX);
-                if (t >= dragOriginTime) {
-                    startTime = dragOriginTime;
-                    endTime   = Math.min(t, currentDuration);
-                } else {
-                    startTime = Math.max(t, 0);
-                    endTime   = dragOriginTime;
-                }
-                updateAllUI();
-            }
-        });
-
-        document.addEventListener('touchmove', (e) => {
-            if (!e.touches[0]) return;
-            const clientX = e.touches[0].clientX;
-            if (isDraggingLeft) {
-                updateTimeFromPosition(clientX, true);
-            } else if (isDraggingRight) {
-                updateTimeFromPosition(clientX, false);
-            } else if (isDraggingWave) {
-                const t = clientXToTime(clientX);
-                if (t >= dragOriginTime) {
-                    startTime = dragOriginTime;
-                    endTime   = Math.min(t, currentDuration);
-                } else {
-                    startTime = Math.max(t, 0);
-                    endTime   = dragOriginTime;
-                }
-                updateAllUI();
-            }
-        });
-
-        document.addEventListener('mouseup', () => {
-            isDraggingLeft  = false;
-            isDraggingRight = false;
-            isDraggingWave  = false;
-            document.body.style.cursor = '';
-        });
-
-        document.addEventListener('touchend', () => {
-            isDraggingLeft  = false;
-            isDraggingRight = false;
-            isDraggingWave  = false;
-        });
     }
 
-    // Upload file — ORIGINAL, not a character changed
+    // Add drag events to waveform canvas
+    if (waveformDiv) {
+        waveformDiv.addEventListener('mousedown', startWaveDrag);
+        waveformDiv.addEventListener('touchstart', startWaveDrag, { passive: false });
+    }
+
+    document.addEventListener('mousemove', onDragMove);
+    document.addEventListener('touchmove', onDragMove);
+    document.addEventListener('mouseup', endDrag);
+    document.addEventListener('touchend', endDrag);
+
+    // Upload file
     function uploadFile(file) {
         showProgress(true, 'Uploading file...');
 
@@ -772,10 +766,10 @@
                 try {
                     const response = JSON.parse(xhr.responseText);
                     if (response.success) {
-                        currentFileId   = response.fileId;
+                        currentFileId = response.fileId;
                         currentDuration = response.duration;
                         startTime = 0;
-                        endTime   = currentDuration;
+                        endTime = currentDuration;
 
                         const reader = new FileReader();
                         reader.onload = function(e) {
@@ -790,7 +784,7 @@
                             uploadCard.style.display = 'none';
                             editorCard.style.display = 'block';
                             showProgress(false);
-                            showToast('File loaded successfully! Tap on waveform to select region');
+                            showToast('File loaded successfully! Tap and drag on waveform to select region');
 
                             setTimeout(() => {
                                 updateAllUI();
@@ -819,7 +813,7 @@
         xhr.send(formData);
     }
 
-    // Trim file — ORIGINAL, not a character changed
+    // Trim file
     function trimFile() {
         console.log('=== TRIM BUTTON CLICKED ===');
         console.log('Start:', startTime, 'End:', endTime);
@@ -880,7 +874,7 @@
 
     function resetSelection() {
         startTime = 0;
-        endTime   = currentDuration;
+        endTime = currentDuration;
         updateAllUI();
         if (wavesurfer) {
             wavesurfer.seekTo(0);
@@ -906,20 +900,20 @@
         xhr.open('POST', 'clear', true);
         xhr.send();
 
-        uploadCard.style.display      = 'block';
-        editorCard.style.display      = 'none';
+        uploadCard.style.display = 'block';
+        editorCard.style.display = 'none';
         downloadSection.style.display = 'none';
         fileInput.value = '';
         showToast('Session cleared!');
     }
 
-    // Button handlers — ORIGINAL, not a character changed
+    // Button handlers
     trimActionBtn.addEventListener('click', trimFile);
     resetSelectionBtn.addEventListener('click', resetSelection);
     clearAllBtn.addEventListener('click', clearAll);
     downloadBtn.addEventListener('click', downloadFile);
 
-    // Upload handlers — ORIGINAL, not a character changed
+    // Upload handlers
     uploadArea.addEventListener('click', () => fileInput.click());
 
     fileInput.addEventListener('change', (e) => {
@@ -936,19 +930,19 @@
     uploadArea.addEventListener('dragover', (e) => {
         e.preventDefault();
         uploadArea.style.borderColor = '#a855f7';
-        uploadArea.style.background  = 'rgba(168, 85, 247, 0.1)';
+        uploadArea.style.background = 'rgba(168, 85, 247, 0.1)';
     });
 
     uploadArea.addEventListener('dragleave', (e) => {
         e.preventDefault();
         uploadArea.style.borderColor = 'rgba(168, 85, 247, 0.5)';
-        uploadArea.style.background  = 'rgba(255, 255, 255, 0.03)';
+        uploadArea.style.background = 'rgba(255, 255, 255, 0.03)';
     });
 
     uploadArea.addEventListener('drop', (e) => {
         e.preventDefault();
         uploadArea.style.borderColor = 'rgba(168, 85, 247, 0.5)';
-        uploadArea.style.background  = 'rgba(255, 255, 255, 0.03)';
+        uploadArea.style.background = 'rgba(255, 255, 255, 0.03)';
 
         const files = e.dataTransfer.files;
         if (files && files.length > 0) {
@@ -964,21 +958,21 @@
     // Initialize drag handles
     initDragHandles();
 
-    // Continuous UI update — original kept
+    // Continuous UI update
     updateInterval = setInterval(() => {
         if (editorCard && editorCard.style.display !== 'none') {
             updateTimeDisplays();
         }
     }, 100);
 
-    // Update on audio timeupdate — original kept
+    // Update on audio timeupdate
     audioPlayer.addEventListener('timeupdate', () => {
         if (editorCard && editorCard.style.display !== 'none') {
             updateTimeDisplays();
         }
     });
 
-    console.log('Application initialized');
+    console.log('Application initialized - Time displays will update from waveform');
 </script>
 </body>
 </html>
