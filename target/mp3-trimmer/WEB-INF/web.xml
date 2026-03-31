@@ -54,7 +54,7 @@
         <url-pattern>/clear</url-pattern>
     </servlet-mapping>
     
-    <!-- ==================== JSP Mappings ==================== -->
+    <!-- ==================== JSP Mappings - Trimmers ==================== -->
     
     <servlet>
         <servlet-name>MP3Trimmer</servlet-name>
@@ -104,6 +104,129 @@
     <servlet-mapping>
         <servlet-name>M4ATrimmer</servlet-name>
         <url-pattern>/m4a</url-pattern>
+    </servlet-mapping>
+    
+    <!-- ==================== JSP Mappings - Educational Pages ==================== -->
+    
+    <!-- MP3 Education -->
+    <servlet>
+        <servlet-name>MP3Education</servlet-name>
+        <jsp-file>/mp3-education.jsp</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>MP3Education</servlet-name>
+        <url-pattern>/learn/mp3</url-pattern>
+        <url-pattern>/mp3-guide</url-pattern>
+    </servlet-mapping>
+    
+    <!-- AAC Education -->
+    <servlet>
+        <servlet-name>AACEducation</servlet-name>
+        <jsp-file>/aac-education.jsp</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AACEducation</servlet-name>
+        <url-pattern>/learn/aac</url-pattern>
+        <url-pattern>/aac-guide</url-pattern>
+    </servlet-mapping>
+    
+    <!-- WAV Education -->
+    <servlet>
+        <servlet-name>WAVEducation</servlet-name>
+        <jsp-file>/wav-education.jsp</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>WAVEducation</servlet-name>
+        <url-pattern>/learn/wav</url-pattern>
+        <url-pattern>/wav-guide</url-pattern>
+    </servlet-mapping>
+    
+    <!-- FLAC Education -->
+    <servlet>
+        <servlet-name>FLACEducation</servlet-name>
+        <jsp-file>/flac-education.jsp</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>FLACEducation</servlet-name>
+        <url-pattern>/learn/flac</url-pattern>
+        <url-pattern>/flac-guide</url-pattern>
+    </servlet-mapping>
+    
+    <!-- OGG Education -->
+    <servlet>
+        <servlet-name>OGGEducation</servlet-name>
+        <jsp-file>/ogg-education.jsp</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>OGGEducation</servlet-name>
+        <url-pattern>/learn/ogg</url-pattern>
+        <url-pattern>/ogg-guide</url-pattern>
+    </servlet-mapping>
+    
+    <!-- M4A Education -->
+    <servlet>
+        <servlet-name>M4AEducation</servlet-name>
+        <jsp-file>/m4a-education.jsp</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>M4AEducation</servlet-name>
+        <url-pattern>/learn/m4a</url-pattern>
+        <url-pattern>/m4a-guide</url-pattern>
+    </servlet-mapping>
+    
+    <!-- ==================== JSP Mappings - Information Pages ==================== -->
+    
+    <!-- About Page -->
+    <servlet>
+        <servlet-name>AboutPage</servlet-name>
+        <jsp-file>/about.jsp</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AboutPage</servlet-name>
+        <url-pattern>/about</url-pattern>
+    </servlet-mapping>
+    
+    <!-- Privacy Policy -->
+    <servlet>
+        <servlet-name>PrivacyPage</servlet-name>
+        <jsp-file>/privacy.jsp</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>PrivacyPage</servlet-name>
+        <url-pattern>/privacy</url-pattern>
+        <url-pattern>/privacy-policy</url-pattern>
+    </servlet-mapping>
+    
+    <!-- Terms of Service -->
+    <servlet>
+        <servlet-name>TermsPage</servlet-name>
+        <jsp-file>/terms.jsp</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>TermsPage</servlet-name>
+        <url-pattern>/terms</url-pattern>
+        <url-pattern>/terms-of-service</url-pattern>
+    </servlet-mapping>
+    
+    <!-- Contact Page -->
+    <servlet>
+        <servlet-name>ContactPage</servlet-name>
+        <jsp-file>/contact.jsp</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ContactPage</servlet-name>
+        <url-pattern>/contact</url-pattern>
+    </servlet-mapping>
+    
+    <!-- FAQ Page -->
+    <servlet>
+        <servlet-name>FAQPage</servlet-name>
+        <jsp-file>/faq.jsp</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>FAQPage</servlet-name>
+        <url-pattern>/faq</url-pattern>
+        <url-pattern>/help</url-pattern>
     </servlet-mapping>
     
     <!-- ==================== Session Configuration ==================== -->
