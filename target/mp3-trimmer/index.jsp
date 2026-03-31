@@ -115,6 +115,7 @@
             padding: 0.5rem 1rem;
             border-radius: 2rem;
             border: 1px solid rgba(168, 85, 247, 0.3);
+            font-size: 0.9rem;
         }
 
         .audio-player {
@@ -136,6 +137,7 @@
             padding: 1rem;
             cursor: crosshair;
             user-select: none;
+            touch-action: none;
         }
 
         #waveform {
@@ -180,6 +182,21 @@
             content: '▶';
             left: auto;
             right: -10px;
+        }
+
+        /* Touch-friendly handle area */
+        .selection-handle::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 150px;
+            left: -12px;
+            top: 0;
+        }
+
+        .selection-handle.right::after {
+            left: auto;
+            right: -12px;
         }
 
         .action-buttons {
@@ -306,11 +323,19 @@
             to { transform: translateX(0); opacity: 1; }
         }
 
+        /* Mobile responsive */
         @media (max-width: 768px) {
             .main-container { padding: 1rem; }
             .hero h1 { font-size: 1.8rem; }
             .action-buttons { flex-direction: column; }
             .selection-handle::before { font-size: 10px; top: -15px; }
+            .selection-handle::after {
+                width: 40px;
+                left: -15px;
+            }
+            .selection-handle.right::after {
+                right: -15px;
+            }
         }
     </style>
 </head>
@@ -474,6 +499,32 @@
         return `${mins.toString().padStart(2, '0')}:${remainingSecs.toString().padStart(2, '0')}`;
     }
 
+    function formatSimpleTime(seconds) {
+        let secs = parseFloat(seconds);
+        if (isNaN(secs) || secs < 0) secs = 0;
+        const mins = Math.floor(secs / 60);
+        const remainingSecs = Math.floor(secs % 60);
+        return `${mins}:${remainingSecs.toString().padStart(2, '0')}`;
+    }
+
+    // Update audio player current time display
+    function updateAudioPlayerTime() {
+        if (audioPlayer) {
+            // This updates the displayed current time in the audio player
+            // The audio player automatically shows current time, but we need to seek it
+            if (audioPlayer.currentTime !== startTime) {
+                audioPlayer.currentTime = startTime;
+            }
+        }
+    }
+
+    // Update the total duration badge to show end time
+    function updateDurationBadge() {
+        if (totalDurationSpan && endTime > 0) {
+            totalDurationSpan.textContent = formatSimpleTime(endTime);
+        }
+    }
+
     // Update waveform overlay
     function updateWaveformOverlay() {
         if (!currentDuration || currentDuration <= 0) return;
@@ -495,6 +546,11 @@
             rightHandle.style.display = 'block';
             rightHandle.style.left = rightPx + 'px';
         }
+        
+        // Update audio player time when left handle moves
+        updateAudioPlayerTime();
+        // Update duration badge when right handle moves
+        updateDurationBadge();
     }
 
     // Convert clientX to time in seconds
@@ -514,9 +570,6 @@
             endTime = Math.min(currentDuration, Math.max(time, startTime + 0.1));
         }
         updateWaveformOverlay();
-        if (audioPlayer) {
-            audioPlayer.currentTime = startTime;
-        }
     }
 
     // Initialize waveform
@@ -545,7 +598,7 @@
             currentDuration = wavesurfer.getDuration();
             startTime = 0;
             endTime = currentDuration;
-            totalDurationSpan.textContent = formatTime(currentDuration);
+            totalDurationSpan.textContent = formatSimpleTime(currentDuration);
             updateWaveformOverlay();
             console.log('Waveform ready - Duration:', currentDuration, 'seconds');
         });
@@ -559,8 +612,11 @@
     function startWaveDrag(e) {
         if (!currentDuration) return;
         
-        const isLeft = e.target === leftHandle || leftHandle.contains(e.target);
-        const isRight = e.target === rightHandle || rightHandle.contains(e.target);
+        // Get the target element
+        const target = e.target;
+        const isLeft = target === leftHandle || leftHandle.contains(target);
+        const isRight = target === rightHandle || rightHandle.contains(target);
+        
         if (isLeft || isRight) return;
         
         isDraggingWave = true;
@@ -569,6 +625,7 @@
             dragOriginTime = clientXToTime(clientX);
             startTime = dragOriginTime;
             endTime = dragOriginTime + 0.05;
+            if (endTime > currentDuration) endTime = currentDuration;
             updateWaveformOverlay();
         }
         e.preventDefault();
@@ -620,6 +677,7 @@
             document.body.style.cursor = 'ew-resize';
         });
 
+        // Touch events for mobile
         leftHandle.addEventListener('touchstart', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -640,7 +698,7 @@
     }
 
     document.addEventListener('mousemove', onDragMove);
-    document.addEventListener('touchmove', onDragMove);
+    document.addEventListener('touchmove', onDragMove, { passive: false });
     document.addEventListener('mouseup', endDrag);
     document.addEventListener('touchend', endDrag);
 
@@ -672,7 +730,7 @@
 
                             audioFileName.textContent = file.name;
                             audioFileSize.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-                            totalDurationSpan.textContent = formatTime(currentDuration);
+                            totalDurationSpan.textContent = formatSimpleTime(currentDuration);
 
                             uploadCard.style.display = 'none';
                             editorCard.style.display = 'block';
@@ -851,7 +909,7 @@
     // Initialize drag handles
     initDragHandles();
 
-    console.log('Application initialized - Drag on waveform to select region');
+    console.log('Application initialized - Drag handles update audio time display');
 </script>
 </body>
 </html>
