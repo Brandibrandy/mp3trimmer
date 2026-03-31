@@ -199,6 +199,41 @@
             right: -12px;
         }
 
+        /* Playback Cursor - MOVING POINTER */
+        .playback-cursor {
+            position: absolute;
+            width: 3px;
+            height: 150px;
+            background: #ffffff;
+            top: 1rem;
+            z-index: 25;
+            pointer-events: none;
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            transition: left 0.05s linear;
+        }
+
+        .playback-cursor::before {
+            content: '🔴';
+            position: absolute;
+            left: -8px;
+            top: -25px;
+            font-size: 12px;
+            color: #ff4444;
+            filter: drop-shadow(0 0 3px rgba(255,68,68,0.5));
+        }
+
+        .playback-cursor::after {
+            content: '';
+            position: absolute;
+            left: -1px;
+            bottom: -15px;
+            width: 5px;
+            height: 15px;
+            background: #ffffff;
+            border-radius: 2px;
+        }
+
         .action-buttons {
             display: flex;
             gap: 1rem;
@@ -336,6 +371,11 @@
             .selection-handle.right::after {
                 right: -15px;
             }
+            .playback-cursor::before {
+                font-size: 10px;
+                top: -20px;
+                left: -5px;
+            }
         }
     </style>
 </head>
@@ -356,7 +396,7 @@
     <div class="main-container">
         <div class="hero">
             <h1>Professional Audio Trimmer</h1>
-            <p>Tap and drag on waveform to select region | Drag pink handles to adjust</p>
+            <p>Tap and drag on waveform to select region | Drag pink handles to adjust | 🔴 Cursor follows playback</p>
         </div>
 
         <!-- Upload Section -->
@@ -402,6 +442,7 @@
                     <div id="selectionOverlay" class="selection-overlay" style="display: none;"></div>
                     <div id="leftHandle" class="selection-handle" style="display: none;"></div>
                     <div id="rightHandle" class="selection-handle right" style="display: none;"></div>
+                    <div id="playbackCursor" class="playback-cursor" style="display: none;"></div>
                 </div>
 
                 <div class="action-buttons">
@@ -450,6 +491,7 @@
     let isDraggingWave = false;
     let dragOriginTime = 0;
     let updateInterval = null;
+    let animationFrameId = null;
 
     // DOM Elements
     const uploadArea = document.getElementById('uploadArea');
@@ -472,6 +514,7 @@
     const selectionOverlay = document.getElementById('selectionOverlay');
     const leftHandle = document.getElementById('leftHandle');
     const rightHandle = document.getElementById('rightHandle');
+    const playbackCursor = document.getElementById('playbackCursor');
     const waveformDiv = document.getElementById('waveform');
 
     function showToast(message, isError = false) {
@@ -507,11 +550,53 @@
         return `${mins}:${remainingSecs.toString().padStart(2, '0')}`;
     }
 
+    // Update playback cursor position based on current audio time
+    function updatePlaybackCursor() {
+        if (!currentDuration || currentDuration <= 0) return;
+        if (!playbackCursor) return;
+        
+        const waveformRect = waveformDiv.getBoundingClientRect();
+        if (waveformRect.width <= 0) return;
+        
+        const currentTime = audioPlayer.currentTime;
+        
+        // Only show cursor if audio is playing or paused within selection
+        if (currentTime >= startTime && currentTime <= endTime) {
+            playbackCursor.style.display = 'block';
+            const cursorPx = (currentTime / currentDuration) * waveformRect.width;
+            playbackCursor.style.left = cursorPx + 'px';
+        } else if (currentTime < startTime) {
+            // If before selection, show at start
+            const startPx = (startTime / currentDuration) * waveformRect.width;
+            playbackCursor.style.left = startPx + 'px';
+            playbackCursor.style.display = 'block';
+        } else if (currentTime > endTime) {
+            // If after selection, show at end
+            const endPx = (endTime / currentDuration) * waveformRect.width;
+            playbackCursor.style.left = endPx + 'px';
+            playbackCursor.style.display = 'block';
+        } else {
+            playbackCursor.style.display = 'block';
+        }
+    }
+
+    // Animation loop for smooth cursor movement
+    function startCursorAnimation() {
+        if (animationFrameId) {
+            cancelAnimationFrame(animationFrameId);
+        }
+        
+        function animate() {
+            updatePlaybackCursor();
+            animationFrameId = requestAnimationFrame(animate);
+        }
+        
+        animate();
+    }
+
     // Update audio player current time display
     function updateAudioPlayerTime() {
         if (audioPlayer) {
-            // This updates the displayed current time in the audio player
-            // The audio player automatically shows current time, but we need to seek it
             if (audioPlayer.currentTime !== startTime) {
                 audioPlayer.currentTime = startTime;
             }
@@ -551,6 +636,8 @@
         updateAudioPlayerTime();
         // Update duration badge when right handle moves
         updateDurationBadge();
+        // Update playback cursor
+        updatePlaybackCursor();
     }
 
     // Convert clientX to time in seconds
@@ -601,10 +688,16 @@
             totalDurationSpan.textContent = formatSimpleTime(currentDuration);
             updateWaveformOverlay();
             console.log('Waveform ready - Duration:', currentDuration, 'seconds');
+            
+            // Start cursor animation
+            startCursorAnimation();
         });
 
         window.addEventListener('resize', () => {
-            setTimeout(updateWaveformOverlay, 100);
+            setTimeout(() => {
+                updateWaveformOverlay();
+                updatePlaybackCursor();
+            }, 100);
         });
     }
 
@@ -612,7 +705,6 @@
     function startWaveDrag(e) {
         if (!currentDuration) return;
         
-        // Get the target element
         const target = e.target;
         const isLeft = target === leftHandle || leftHandle.contains(target);
         const isRight = target === rightHandle || rightHandle.contains(target);
@@ -846,6 +938,9 @@
         if (updateInterval) {
             clearInterval(updateInterval);
         }
+        if (animationFrameId) {
+            cancelAnimationFrame(animationFrameId);
+        }
 
         const xhr = new XMLHttpRequest();
         xhr.open('POST', 'clear', true);
@@ -909,7 +1004,7 @@
     // Initialize drag handles
     initDragHandles();
 
-    console.log('Application initialized - Drag handles update audio time display');
+    console.log('Application initialized - Playback cursor follows audio');
 </script>
 </body>
 </html>
