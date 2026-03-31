@@ -182,63 +182,6 @@
             right: -10px;
         }
 
-        .time-display {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 1.5rem;
-            padding: 1.5rem;
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 1rem;
-            border: 1px solid rgba(168, 85, 247, 0.3);
-        }
-
-        .time-box {
-            text-align: center;
-            flex: 1;
-        }
-
-        .time-label {
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.8);
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            margin-bottom: 0.75rem;
-            font-weight: 600;
-        }
-
-        .time-value {
-            font-size: 1.8rem;
-            font-weight: 800;
-            font-family: monospace;
-            color: #c084fc;
-        }
-
-        .time-value input {
-            background: linear-gradient(135deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.5));
-            border: 2px solid rgba(168, 85, 247, 0.5);
-            color: #c084fc;
-            padding: 0.75rem 1rem;
-            border-radius: 0.75rem;
-            font-size: 1.5rem;
-            width: 140px;
-            text-align: center;
-            font-family: monospace;
-            font-weight: 800;
-            letter-spacing: 2px;
-        }
-
-        #selectedDuration {
-            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.2));
-            padding: 0.75rem 1rem;
-            border-radius: 0.75rem;
-            font-size: 1.5rem;
-            font-weight: 800;
-            display: inline-block;
-            min-width: 120px;
-            border: 2px solid rgba(168, 85, 247, 0.5);
-            color: #c084fc;
-        }
-
         .action-buttons {
             display: flex;
             gap: 1rem;
@@ -367,9 +310,6 @@
             .main-container { padding: 1rem; }
             .hero h1 { font-size: 1.8rem; }
             .action-buttons { flex-direction: column; }
-            .time-value input { width: 100px; font-size: 1.2rem; padding: 0.5rem; }
-            #selectedDuration { font-size: 1.2rem; padding: 0.5rem; min-width: 90px; }
-            .time-label { font-size: 0.7rem; }
             .selection-handle::before { font-size: 10px; top: -15px; }
         }
     </style>
@@ -394,7 +334,7 @@
             <p>Tap and drag on waveform to select region | Drag pink handles to adjust</p>
         </div>
 
-        <!-- Upload Section — ORIGINAL, not touched -->
+        <!-- Upload Section -->
         <div class="player-card" id="uploadCard">
             <div class="player-header">
                 <h3><i class="fas fa-cloud-upload-alt"></i> Upload Your MP3</h3>
@@ -437,26 +377,6 @@
                     <div id="selectionOverlay" class="selection-overlay" style="display: none;"></div>
                     <div id="leftHandle" class="selection-handle" style="display: none;"></div>
                     <div id="rightHandle" class="selection-handle right" style="display: none;"></div>
-                </div>
-
-                <!-- Time Controls -->
-                <div class="time-display">
-                    <div class="time-box">
-                        <div class="time-label">START TIME</div>
-                        <div class="time-value">
-                            <input type="text" id="startTimeInput" value="00:00" readonly>
-                        </div>
-                    </div>
-                    <div class="time-box">
-                        <div class="time-label">END TIME</div>
-                        <div class="time-value">
-                            <input type="text" id="endTimeInput" value="00:00" readonly>
-                        </div>
-                    </div>
-                    <div class="time-box">
-                        <div class="time-label">DURATION</div>
-                        <div class="time-value" id="selectedDuration">00:00</div>
-                    </div>
                 </div>
 
                 <div class="action-buttons">
@@ -512,9 +432,6 @@
     const uploadCard = document.getElementById('uploadCard');
     const editorCard = document.getElementById('editorCard');
     const audioPlayer = document.getElementById('audioPlayer');
-    const startTimeInput = document.getElementById('startTimeInput');
-    const endTimeInput = document.getElementById('endTimeInput');
-    const selectedDurationSpan = document.getElementById('selectedDuration');
     const trimActionBtn = document.getElementById('trimActionBtn');
     const resetSelectionBtn = document.getElementById('resetSelectionBtn');
     const clearAllBtn = document.getElementById('clearAllBtn');
@@ -530,7 +447,6 @@
     const selectionOverlay = document.getElementById('selectionOverlay');
     const leftHandle = document.getElementById('leftHandle');
     const rightHandle = document.getElementById('rightHandle');
-    const waveformContainer = document.getElementById('waveformContainer');
     const waveformDiv = document.getElementById('waveform');
 
     function showToast(message, isError = false) {
@@ -558,21 +474,6 @@
         return `${mins.toString().padStart(2, '0')}:${remainingSecs.toString().padStart(2, '0')}`;
     }
 
-    // Update time displays
-    function updateTimeDisplays() {
-        if (!startTimeInput || !endTimeInput || !selectedDurationSpan) return;
-        
-        const startFormatted = formatTime(startTime);
-        const endFormatted = formatTime(endTime);
-        const durationFormatted = formatTime(endTime - startTime);
-        
-        startTimeInput.value = startFormatted;
-        endTimeInput.value = endFormatted;
-        selectedDurationSpan.textContent = durationFormatted;
-        
-        console.log('Time Displays - Start:', startFormatted, 'End:', endFormatted, 'Duration:', durationFormatted);
-    }
-
     // Update waveform overlay
     function updateWaveformOverlay() {
         if (!currentDuration || currentDuration <= 0) return;
@@ -583,7 +484,6 @@
         const leftPx = (startTime / currentDuration) * waveformRect.width;
         const rightPx = (endTime / currentDuration) * waveformRect.width;
         
-        // Only update if values are valid
         if (!isNaN(leftPx) && !isNaN(rightPx) && rightPx > leftPx) {
             selectionOverlay.style.display = 'block';
             selectionOverlay.style.left = leftPx + 'px';
@@ -595,11 +495,6 @@
             rightHandle.style.display = 'block';
             rightHandle.style.left = rightPx + 'px';
         }
-    }
-
-    function updateAllUI() {
-        updateTimeDisplays();
-        updateWaveformOverlay();
     }
 
     // Convert clientX to time in seconds
@@ -618,7 +513,7 @@
         } else {
             endTime = Math.min(currentDuration, Math.max(time, startTime + 0.1));
         }
-        updateAllUI();
+        updateWaveformOverlay();
         if (audioPlayer) {
             audioPlayer.currentTime = startTime;
         }
@@ -651,7 +546,7 @@
             startTime = 0;
             endTime = currentDuration;
             totalDurationSpan.textContent = formatTime(currentDuration);
-            updateAllUI();
+            updateWaveformOverlay();
             console.log('Waveform ready - Duration:', currentDuration, 'seconds');
         });
 
@@ -664,7 +559,6 @@
     function startWaveDrag(e) {
         if (!currentDuration) return;
         
-        // Check if clicking on handles
         const isLeft = e.target === leftHandle || leftHandle.contains(e.target);
         const isRight = e.target === rightHandle || rightHandle.contains(e.target);
         if (isLeft || isRight) return;
@@ -675,7 +569,7 @@
             dragOriginTime = clientXToTime(clientX);
             startTime = dragOriginTime;
             endTime = dragOriginTime + 0.05;
-            updateAllUI();
+            updateWaveformOverlay();
         }
         e.preventDefault();
     }
@@ -698,7 +592,7 @@
                 startTime = Math.max(t, 0);
                 endTime = dragOriginTime;
             }
-            updateAllUI();
+            updateWaveformOverlay();
         }
     }
 
@@ -726,7 +620,6 @@
             document.body.style.cursor = 'ew-resize';
         });
 
-        // Touch events for mobile
         leftHandle.addEventListener('touchstart', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -787,7 +680,7 @@
                             showToast('File loaded successfully! Tap and drag on waveform to select region');
 
                             setTimeout(() => {
-                                updateAllUI();
+                                updateWaveformOverlay();
                             }, 200);
                         };
                         reader.readAsDataURL(file);
@@ -875,7 +768,7 @@
     function resetSelection() {
         startTime = 0;
         endTime = currentDuration;
-        updateAllUI();
+        updateWaveformOverlay();
         if (wavesurfer) {
             wavesurfer.seekTo(0);
         }
@@ -958,21 +851,7 @@
     // Initialize drag handles
     initDragHandles();
 
-    // Continuous UI update
-    updateInterval = setInterval(() => {
-        if (editorCard && editorCard.style.display !== 'none') {
-            updateTimeDisplays();
-        }
-    }, 100);
-
-    // Update on audio timeupdate
-    audioPlayer.addEventListener('timeupdate', () => {
-        if (editorCard && editorCard.style.display !== 'none') {
-            updateTimeDisplays();
-        }
-    });
-
-    console.log('Application initialized - Time displays will update from waveform');
+    console.log('Application initialized - Drag on waveform to select region');
 </script>
 </body>
 </html>
