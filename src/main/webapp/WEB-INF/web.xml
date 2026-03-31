@@ -5,51 +5,195 @@
          http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
          version="4.0">
 
-    <display-name>MP3 Trimmer Application</display-name>
+    <display-name>Audio Trimmer Pro - Multi-Format Audio Editor</display-name>
+    <description>Professional audio trimming tool supporting MP3, AAC, WAV, FLAC, OGG, and M4A formats</description>
     
-    <!-- Servlet Configuration -->
+    <!-- ==================== Servlet Declarations ==================== -->
+    
+    <!-- Upload Servlet - Handles file uploads for all formats -->
     <servlet>
         <servlet-name>UploadServlet</servlet-name>
         <servlet-class>com.mp3trimmer.servlet.UploadServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
     </servlet>
+    
+    <!-- Trim Servlet - Processes audio trimming using FFmpeg -->
     <servlet>
         <servlet-name>TrimServlet</servlet-name>
         <servlet-class>com.mp3trimmer.servlet.TrimServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
     </servlet>
+    
+    <!-- Download Servlet - Serves trimmed audio files -->
     <servlet>
         <servlet-name>DownloadServlet</servlet-name>
         <servlet-class>com.mp3trimmer.servlet.DownloadServlet</servlet-class>
     </servlet>
+    
+    <!-- Clear Servlet - Cleans up session and temporary files -->
     <servlet>
         <servlet-name>ClearServlet</servlet-name>
         <servlet-class>com.mp3trimmer.servlet.ClearServlet</servlet-class>
     </servlet>
-
-    <!-- Servlet Mappings -->
+    
+    <!-- ==================== Servlet Mappings ==================== -->
+    
+    <!-- Core API Endpoints -->
     <servlet-mapping>
         <servlet-name>UploadServlet</servlet-name>
+        <url-pattern>/api/upload</url-pattern>
         <url-pattern>/upload</url-pattern>
     </servlet-mapping>
+    
     <servlet-mapping>
         <servlet-name>TrimServlet</servlet-name>
+        <url-pattern>/api/trim</url-pattern>
         <url-pattern>/trim</url-pattern>
     </servlet-mapping>
+    
     <servlet-mapping>
         <servlet-name>DownloadServlet</servlet-name>
+        <url-pattern>/api/download</url-pattern>
         <url-pattern>/download</url-pattern>
     </servlet-mapping>
+    
     <servlet-mapping>
         <servlet-name>ClearServlet</servlet-name>
+        <url-pattern>/api/clear</url-pattern>
         <url-pattern>/clear</url-pattern>
     </servlet-mapping>
-
-    <!-- Session Configuration -->
+    
+    <!-- ==================== JSP Configuration ==================== -->
+    
+    <!-- Direct JSP mappings for each format -->
+    <servlet>
+        <servlet-name>MP3Trimmer</servlet-name>
+        <jsp-file>/mp3-trimmer.jsp</jsp-file>
+    </servlet>
+    <servlet>
+        <servlet-name>AACTrimmer</servlet-name>
+        <jsp-file>/aac-trimmer.jsp</jsp-file>
+    </servlet>
+    <servlet>
+        <servlet-name>WAVTrimmer</servlet-name>
+        <jsp-file>/wav-trimmer.jsp</jsp-file>
+    </servlet>
+    <servlet>
+        <servlet-name>FLACTrimmer</servlet-name>
+        <jsp-file>/flac-trimmer.jsp</jsp-file>
+    </servlet>
+    <servlet>
+        <servlet-name>OGGTrimmer</servlet-name>
+        <jsp-file>/ogg-trimmer.jsp</jsp-file>
+    </servlet>
+    <servlet>
+        <servlet-name>M4ATrimmer</servlet-name>
+        <jsp-file>/m4a-trimmer.jsp</jsp-file>
+    </servlet>
+    
+    <servlet-mapping>
+        <servlet-name>MP3Trimmer</servlet-name>
+        <url-pattern>/mp3</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>AACTrimmer</servlet-name>
+        <url-pattern>/aac</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>WAVTrimmer</servlet-name>
+        <url-pattern>/wav</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>FLACTrimmer</servlet-name>
+        <url-pattern>/flac</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>OGGTrimmer</servlet-name>
+        <url-pattern>/ogg</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>M4ATrimmer</servlet-name>
+        <url-pattern>/m4a</url-pattern>
+    </servlet-mapping>
+    
+    <!-- ==================== Session Configuration ==================== -->
+    
     <session-config>
         <session-timeout>60</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+            <secure>false</secure>
+            <max-age>3600</max-age>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
     </session-config>
-
-    <!-- Welcome File -->
+    
+    <!-- ==================== File Upload Configuration ==================== -->
+    
+    <multipart-config>
+        <max-file-size>52428800</max-file-size>      <!-- 50 MB -->
+        <max-request-size>52428800</max-request-size> <!-- 50 MB -->
+        <file-size-threshold>0</file-size-threshold>
+    </multipart-config>
+    
+    <!-- ==================== Welcome Files ==================== -->
+    
     <welcome-file-list>
         <welcome-file>index.jsp</welcome-file>
     </welcome-file-list>
+    
+    <!-- ==================== Error Pages ==================== -->
+    
+    <error-page>
+        <error-code>404</error-code>
+        <location>/index.jsp</location>
+    </error-page>
+    
+    <error-page>
+        <error-code>500</error-code>
+        <location>/index.jsp</location>
+    </error-page>
+    
+    <!-- ==================== Context Parameters ==================== -->
+    
+    <context-param>
+        <param-name>tempDir</param-name>
+        <param-value>/tmp/audio-trimmer</param-value>
+        <description>Temporary directory for uploaded files</description>
+    </context-param>
+    
+    <context-param>
+        <param-name>maxFileSize</param-name>
+        <param-value>52428800</param-value>
+        <description>Maximum file size in bytes (50MB)</description>
+    </context-param>
+    
+    <!-- ==================== Filter Configuration ==================== -->
+    
+    <filter>
+        <filter-name>CharacterEncodingFilter</filter-name>
+        <filter-class>com.mp3trimmer.filter.CharacterEncodingFilter</filter-class>
+        <init-param>
+            <param-name>encoding</param-name>
+            <param-value>UTF-8</param-value>
+        </init-param>
+    </filter>
+    
+    <filter-mapping>
+        <filter-name>CharacterEncodingFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+    
+    <!-- ==================== Security Constraints ==================== -->
+    
+    <security-constraint>
+        <display-name>Disable TRACE method</display-name>
+        <web-resource-collection>
+            <web-resource-name>All resources</web-resource-name>
+            <url-pattern>/*</url-pattern>
+            <http-method>TRACE</http-method>
+        </web-resource-collection>
+        <auth-constraint />
+    </security-constraint>
+    
 </web-app>
