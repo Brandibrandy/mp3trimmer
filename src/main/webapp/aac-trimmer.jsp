@@ -120,11 +120,7 @@
                 </div>
             </div>
             <div class="audio-player">
-                <audio id="audioPlayer" controls style="width: 100%;">
-                    <source src="" type="audio/mp4">
-                    <source src="" type="audio/aac">
-                    Your browser does not support the audio element.
-                </audio>
+                <audio id="audioPlayer" controls style="width: 100%;"></audio>
                 <div class="waveform-container" id="waveformContainer">
                     <div id="waveform"></div>
                     <div id="selectionOverlay" class="selection-overlay" style="display: none;"></div>
@@ -151,7 +147,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/wavesurfer.js@7"></script>
     <script>
-        // Global variables
+        // Global variables - EXACTLY like MP3 version
         let wavesurfer = null;
         let currentFileId = null;
         let currentDuration = 0;
@@ -247,7 +243,7 @@
         }
 
         function updatePlaybackCursor() {
-            if (!currentDuration || !wavesurfer) return;
+            if (!currentDuration) return;
             const rect = waveformDiv.getBoundingClientRect();
             if (rect.width <= 0) return;
             const ct = audioPlayer.currentTime;
@@ -305,10 +301,7 @@
         }
 
         function initWaveform(url) {
-            if (wavesurfer) {
-                wavesurfer.destroy();
-            }
-            
+            if (wavesurfer) wavesurfer.destroy();
             wavesurfer = WaveSurfer.create({
                 container: '#waveform',
                 waveColor: 'rgba(59, 130, 246, 0.5)',
@@ -323,7 +316,6 @@
                 barRadius: 3,
                 interact: true
             });
-            
             wavesurfer.load(url);
             
             wavesurfer.on('ready', () => {
@@ -379,21 +371,9 @@
                             const reader = new FileReader();
                             reader.onload = function(e) {
                                 audioUrl = e.target.result;
-                                
-                                // Set audio source - simpler approach
-                                const audioSources = audioPlayer.querySelectorAll('source');
-                                if (audioSources.length > 0) {
-                                    if (fileName.endsWith('.aac')) {
-                                        audioSources[1].src = audioUrl;
-                                    } else {
-                                        audioSources[0].src = audioUrl;
-                                    }
-                                }
-                                audioPlayer.load();
-                                
-                                // Initialize waveform with the audio URL
+                                // SIMPLE - exactly like MP3 version
+                                audioPlayer.src = audioUrl;
                                 initWaveform(audioUrl);
-                                
                                 audioFileName.textContent = file.name;
                                 audioFileSize.textContent = (file.size / 1048576).toFixed(2) + ' MB';
                                 totalDurationSpan.textContent = formatSimpleTime(currentDuration);
