@@ -147,7 +147,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/wavesurfer.js@7"></script>
     <script>
-        // Global variables - EXACTLY like MP3 version
+        // Global variables
         let wavesurfer = null;
         let currentFileId = null;
         let currentDuration = 0;
@@ -249,9 +249,11 @@
             const ct = audioPlayer.currentTime;
             let px = (ct / currentDuration) * rect.width;
             px = Math.max(0, Math.min(px, rect.width));
-            playbackCursor.style.display = 'block';
-            playbackCursor.style.left = px + 'px';
-            showTimeTooltip(ct, rect.left + px, rect.top);
+            if (playbackCursor) {
+                playbackCursor.style.display = 'block';
+                playbackCursor.style.left = px + 'px';
+                showTimeTooltip(ct, rect.left + px, rect.top);
+            }
             lastTooltipTime = ct;
         }
 
@@ -371,9 +373,24 @@
                             const reader = new FileReader();
                             reader.onload = function(e) {
                                 audioUrl = e.target.result;
-                                // SIMPLE - exactly like MP3 version
-                                audioPlayer.src = audioUrl;
+                                
+                                // Set audio source with correct MIME type
+                                const audioSrc = document.createElement('source');
+                                if (fileName.endsWith('.aac')) {
+                                    audioSrc.type = 'audio/aac';
+                                } else if (fileName.endsWith('.m4a')) {
+                                    audioSrc.type = 'audio/mp4';
+                                }
+                                audioSrc.src = audioUrl;
+                                
+                                // Clear existing and set new source
+                                audioPlayer.innerHTML = '';
+                                audioPlayer.appendChild(audioSrc);
+                                audioPlayer.load();
+                                
+                                // Initialize waveform
                                 initWaveform(audioUrl);
+                                
                                 audioFileName.textContent = file.name;
                                 audioFileSize.textContent = (file.size / 1048576).toFixed(2) + ' MB';
                                 totalDurationSpan.textContent = formatSimpleTime(currentDuration);
