@@ -53,9 +53,18 @@ public class AudioTrimService {
     }
     
     /**
-     * Trim MP3 file using FFmpeg
-     * @param inputPath Path to input MP3 file
-     * @param outputPath Path to output trimmed MP3 file
+     * Get file extension from path
+     */
+    private static String getFileExtension(String filePath) {
+        int lastDot = filePath.lastIndexOf('.');
+        if (lastDot == -1) return "";
+        return filePath.substring(lastDot).toLowerCase();
+    }
+    
+    /**
+     * Trim audio file using FFmpeg - SUPPORTS ALL FORMATS (MP3, AAC, M4A, WAV, FLAC, OGG)
+     * @param inputPath Path to input audio file
+     * @param outputPath Path to output trimmed audio file
      * @param startSeconds Start time in seconds
      * @param endSeconds End time in seconds (or -1 for end of file)
      * @return true if trimming was successful
@@ -97,9 +106,10 @@ public class AudioTrimService {
                 command.add(String.valueOf(duration));
             }
             
+            // Use codec copy for best quality (works for all formats)
             command.add("-c");
-            command.add("copy"); // Copy codec without re-encoding (fast)
-            command.add("-y"); // Overwrite output file
+            command.add("copy");
+            command.add("-y");
             command.add(outputPath);
             
             ProcessBuilder pb = new ProcessBuilder(command);
@@ -138,7 +148,7 @@ public class AudioTrimService {
             }
             
         } catch (Exception e) {
-            logger.severe("Error during MP3 trimming: " + e.getMessage());
+            logger.severe("Error during audio trimming: " + e.getMessage());
             e.printStackTrace();
             return false;
         }
@@ -146,8 +156,9 @@ public class AudioTrimService {
     
     /**
      * Alternative trim method with re-encoding (slower but more compatible)
-     * @param inputPath Path to input MP3 file
-     * @param outputPath Path to output trimmed MP3 file
+     * Automatically detects output format and uses appropriate codec
+     * @param inputPath Path to input audio file
+     * @param outputPath Path to output trimmed audio file
      * @param startSeconds Start time in seconds
      * @param endSeconds End time in seconds (or -1 for end of file)
      * @return true if trimming was successful
@@ -176,7 +187,10 @@ public class AudioTrimService {
                 }
             }
             
-            // Build command with re-encoding
+            // Detect output format from file extension
+            String outputExt = getFileExtension(outputPath);
+            
+            // Build command with appropriate codec based on output format
             List<String> command = new ArrayList<>();
             command.add(ffmpegPath);
             command.add("-i");
@@ -189,10 +203,64 @@ public class AudioTrimService {
                 command.add(String.valueOf(duration));
             }
             
-            command.add("-acodec");
-            command.add("libmp3lame"); // Re-encode with MP3 codec
-            command.add("-ab");
-            command.add("192k"); // Bitrate
+            // Select appropriate codec based on output format
+            switch (outputExt) {
+                case ".mp3":
+                    command.add("-acodec");
+                    command.add("libmp3lame");
+                    command.add("-ab");
+                    command.add("192k");
+                    logger.info("Using MP3 encoder (libmp3lame)");
+                    break;
+                    
+                case ".aac":
+                    command.add("-acodec");
+                    command.add("aac");
+                    command.add("-b:a");
+                    command.add("192k");
+                    logger.info("Using AAC encoder");
+                    break;
+                    
+                case ".m4a":
+                    command.add("-acodec");
+                    command.add("aac");
+                    command.add("-b:a");
+                    command.add("192k");
+                    command.add("-f");
+                    command.add("mp4");
+                    logger.info("Using AAC encoder for M4A");
+                    break;
+                    
+                case ".wav":
+                    command.add("-acodec");
+                    command.add("pcm_s16le");
+                    logger.info("Using PCM WAV encoder (lossless)");
+                    break;
+                    
+                case ".flac":
+                    command.add("-acodec");
+                    command.add("flac");
+                    command.add("-compression_level");
+                    command.add("5");
+                    logger.info("Using FLAC encoder (lossless)");
+                    break;
+                    
+                case ".ogg":
+                    command.add("-acodec");
+                    command.add("libvorbis");
+                    command.add("-q:a");
+                    command.add("5");
+                    logger.info("Using Vorbis encoder for OGG");
+                    break;
+                    
+                default:
+                    // Fallback to copy codec if format not recognized
+                    command.add("-acodec");
+                    command.add("copy");
+                    logger.warning("Unknown format, using copy codec");
+                    break;
+            }
+            
             command.add("-y");
             command.add(outputPath);
             
@@ -232,7 +300,7 @@ public class AudioTrimService {
             }
             
         } catch (Exception e) {
-            logger.severe("Error during MP3 re-encode trimming: " + e.getMessage());
+            logger.severe("Error during audio re-encode trimming: " + e.getMessage());
             e.printStackTrace();
             return false;
         }
