@@ -120,7 +120,11 @@
                 </div>
             </div>
             <div class="audio-player">
-                <audio id="audioPlayer" controls style="width: 100%;"></audio>
+                <audio id="audioPlayer" controls style="width: 100%;">
+                    <source src="" type="audio/mp4">
+                    <source src="" type="audio/aac">
+                    Your browser does not support the audio element.
+                </audio>
                 <div class="waveform-container" id="waveformContainer">
                     <div id="waveform"></div>
                     <div id="selectionOverlay" class="selection-overlay" style="display: none;"></div>
@@ -249,11 +253,9 @@
             const ct = audioPlayer.currentTime;
             let px = (ct / currentDuration) * rect.width;
             px = Math.max(0, Math.min(px, rect.width));
-            if (playbackCursor) {
-                playbackCursor.style.display = 'block';
-                playbackCursor.style.left = px + 'px';
-                showTimeTooltip(ct, rect.left + px, rect.top);
-            }
+            playbackCursor.style.display = 'block';
+            playbackCursor.style.left = px + 'px';
+            showTimeTooltip(ct, rect.left + px, rect.top);
             lastTooltipTime = ct;
         }
 
@@ -267,6 +269,7 @@
         }
 
         function updateWaveformOverlay() {
+            // Ensure values are numbers
             startTime = Number(startTime);
             endTime = Number(endTime);
             if (isNaN(startTime)) startTime = 0;
@@ -346,6 +349,7 @@
         }
 
         function uploadFile(file) {
+            // Check file extension/type for AAC/M4A
             const fileName = file.name.toLowerCase();
             const isValid = file.type === 'audio/aac' || 
                            file.type === 'audio/mp4' || 
@@ -374,23 +378,40 @@
                             reader.onload = function(e) {
                                 audioUrl = e.target.result;
                                 
-                                // Set audio source with correct MIME type
-                                const audioSrc = document.createElement('source');
-                                if (fileName.endsWith('.aac')) {
-                                    audioSrc.type = 'audio/aac';
-                                } else if (fileName.endsWith('.m4a')) {
-                                    audioSrc.type = 'audio/mp4';
-                                }
-                                audioSrc.src = audioUrl;
-                                
-                                // Clear existing and set new source
+                                // Clear existing sources and set up proper audio source
                                 audioPlayer.innerHTML = '';
-                                audioPlayer.appendChild(audioSrc);
+                                const source = document.createElement('source');
+                                
+                                // Set correct MIME type based on file extension
+                                if (fileName.endsWith('.aac')) {
+                                    source.type = 'audio/aac';
+                                } else if (fileName.endsWith('.m4a')) {
+                                    source.type = 'audio/mp4';
+                                } else {
+                                    source.type = 'audio/mp4';
+                                }
+                                
+                                source.src = audioUrl;
+                                audioPlayer.appendChild(source);
                                 audioPlayer.load();
                                 
-                                // Initialize waveform
-                                initWaveform(audioUrl);
+                                // Add error handling for audio playback
+                                audioPlayer.onerror = function(e) {
+                                    console.log('Audio player error:', e);
+                                    if (audioPlayer.error) {
+                                        console.log('Error code:', audioPlayer.error.code);
+                                        if (audioPlayer.error.code === 4) {
+                                            showToast('Browser cannot play this format. Try a different browser (Chrome/Firefox recommended).', true);
+                                        }
+                                    }
+                                };
                                 
+                                audioPlayer.oncanplay = function() {
+                                    console.log('Audio can play now');
+                                    audioPlayer.volume = 0.8;
+                                };
+                                
+                                initWaveform(audioUrl);
                                 audioFileName.textContent = file.name;
                                 audioFileSize.textContent = (file.size / 1048576).toFixed(2) + ' MB';
                                 totalDurationSpan.textContent = formatSimpleTime(currentDuration);
@@ -427,8 +448,8 @@
             const startVal = Number(startTime);
             const endVal = Number(endTime);
             
-            console.log('Start time:', startVal);
-            console.log('End time:', endVal);
+            console.log('Start time (raw):', startTime, '-> parsed:', startVal);
+            console.log('End time (raw):', endTime, '-> parsed:', endVal);
             console.log('Current duration:', currentDuration);
             
             if (isNaN(startVal) || isNaN(endVal)) {
@@ -596,4 +617,4 @@
         console.log('AAC Trimmer ready - Click on waveform to set start time');
     </script>
 </body>
-</html>
+</html> 
