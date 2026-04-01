@@ -17,7 +17,7 @@ import java.util.logging.Logger;
 
 public class TrimServlet extends HttpServlet {
     private static final Logger logger = Logger.getLogger(TrimServlet.class.getName());
-    private static final double EPSILON = 0.0001; // Small tolerance for floating point comparisons
+    private static final double EPSILON = 0.001; // 1 millisecond tolerance for floating point
     
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) 
@@ -56,37 +56,30 @@ public class TrimServlet extends HttpServlet {
             
             logger.info("Trim request - Start: " + startSeconds + ", End: " + endSeconds + ", Duration: " + duration);
             
-            // Validate times with tolerance for floating point precision
+            // Validate start time
             if (startSeconds < 0) {
                 JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("Start time cannot be negative"));
                 return;
             }
             
-            // Handle floating point precision for end time
-            if (endSeconds > 0 && endSeconds <= startSeconds) {
-                JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("End time must be greater than start time"));
-                return;
+            // Clamp start time if within tolerance of duration
+            if (startSeconds > duration) {
+                if (startSeconds - duration <= EPSILON) {
+                    startSeconds = duration;
+                    logger.info("Clamped start time to duration: " + startSeconds);
+                } else {
+                    JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("Start time exceeds audio duration"));
+                    return;
+                }
             }
             
-            // Allow start time to be up to duration (with tolerance)
-            if (startSeconds > duration + EPSILON) {
-                JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("Start time exceeds audio duration"));
-                return;
-            }
-            
-            // Clamp start time to duration if within tolerance
-            if (startSeconds > duration - EPSILON && startSeconds <= duration + EPSILON) {
-                startSeconds = duration;
-                logger.info("Adjusted start time to duration: " + startSeconds);
-            }
-            
-            // Handle end time with tolerance
+            // Handle end time
             if (endSeconds > 0) {
-                if (endSeconds > duration + EPSILON) {
-                    // If end time is slightly over duration, clamp it to duration
-                    if (endSeconds <= duration + 0.01) {
+                // Clamp end time if within tolerance of duration
+                if (endSeconds > duration) {
+                    if (endSeconds - duration <= EPSILON) {
                         endSeconds = duration;
-                        logger.info("Adjusted end time to duration: " + endSeconds);
+                        logger.info("Clamped end time to duration: " + endSeconds);
                     } else {
                         JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("End time exceeds audio duration"));
                         return;
@@ -97,17 +90,17 @@ public class TrimServlet extends HttpServlet {
                 endSeconds = duration;
             }
             
-            // Final validation with adjusted values
-            if (startSeconds >= endSeconds) {
-                JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("Start time must be less than end time"));
+            // Final validation
+            if (endSeconds <= startSeconds) {
+                JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("End time must be greater than start time"));
                 return;
             }
             
-            // Ensure we have valid values
+            // Ensure bounds
             if (startSeconds < 0) startSeconds = 0;
             if (endSeconds > duration) endSeconds = duration;
             
-            logger.info("Adjusted trim request - Start: " + startSeconds + ", End: " + endSeconds + ", Duration: " + duration);
+            logger.info("Adjusted trim - Start: " + startSeconds + ", End: " + endSeconds);
             
             // Trim the file
             String trimmedFilePath = FileUtil.getTrimmedFilePath(audioInfo.getFileId());
