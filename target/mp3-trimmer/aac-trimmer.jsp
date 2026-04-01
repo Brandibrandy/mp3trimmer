@@ -265,6 +265,7 @@
         }
 
         function updateWaveformOverlay() {
+            // Ensure values are numbers
             startTime = Number(startTime);
             endTime = Number(endTime);
             if (isNaN(startTime)) startTime = 0;
@@ -344,6 +345,18 @@
         }
 
         function uploadFile(file) {
+            // Check file extension/type for AAC/M4A
+            const fileName = file.name.toLowerCase();
+            const isValid = file.type === 'audio/aac' || 
+                           file.type === 'audio/mp4' || 
+                           fileName.endsWith('.aac') || 
+                           fileName.endsWith('.m4a');
+            
+            if (!isValid) {
+                showToast('Please select a valid AAC/M4A file', true);
+                return;
+            }
+            
             showProgress(true, 'Uploading...');
             const fd = new FormData();
             fd.append('audioFile', file);
@@ -394,31 +407,42 @@
 
         function trimFile() {
             console.log('=== TRIM BUTTON CLICKED ===');
+            
             const startVal = Number(startTime);
             const endVal = Number(endTime);
-            console.log('Start:', startVal, 'End:', endVal);
+            
+            console.log('Start time (raw):', startTime, '-> parsed:', startVal);
+            console.log('End time (raw):', endTime, '-> parsed:', endVal);
+            console.log('Current duration:', currentDuration);
             
             if (isNaN(startVal) || isNaN(endVal)) {
                 showToast('Invalid time values', true);
                 return;
             }
+            
             if (startVal >= endVal) {
                 showToast('Start time must be less than end time', true);
                 return;
             }
+            
             if (startVal < 0 || endVal > currentDuration) {
                 showToast('Invalid time selection', true);
                 return;
             }
             
             const params = 'start=' + startVal + '&end=' + endVal;
-            console.log('Sending:', params);
+            console.log('Sending to server:', params);
+            
             showProgress(true, 'Trimming...');
             
             const xhr = new XMLHttpRequest();
             xhr.open('POST', 'trim', true);
             xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+            
             xhr.onload = function() {
+                console.log('Response status:', xhr.status);
+                console.log('Response text:', xhr.responseText);
+                
                 if (xhr.status === 200) {
                     try {
                         const res = JSON.parse(xhr.responseText);
@@ -439,15 +463,29 @@
                     showToast('Trim failed', true);
                 }
             };
+            
             xhr.onerror = () => {
                 showProgress(false);
                 showToast('Network error', true);
             };
+            
             xhr.send(params);
         }
 
-        function downloadFile() { window.location.href = 'download'; showToast('Download started!', false); }
-        function resetSelection() { startTime = 0; endTime = currentDuration; updateWaveformOverlay(); if (wavesurfer) wavesurfer.seekTo(0); downloadSection.style.display = 'none'; showToast('Selection reset', false); }
+        function downloadFile() {
+            window.location.href = 'download';
+            showToast('Download started!', false);
+        }
+
+        function resetSelection() {
+            startTime = 0;
+            endTime = currentDuration;
+            updateWaveformOverlay();
+            if (wavesurfer) wavesurfer.seekTo(0);
+            downloadSection.style.display = 'none';
+            showToast('Selection reset', false);
+        }
+
         function clearAll() {
             if (wavesurfer) wavesurfer.destroy();
             if (audioUrl) URL.revokeObjectURL(audioUrl);
@@ -461,6 +499,7 @@
             fileInput.value = '';
             showToast('Session cleared', false);
         }
+
         function updateTimeFromPosition(cx, isLeft) {
             const time = clientXToTime(cx);
             if (isLeft) startTime = Math.max(0, Math.min(time, endTime - 0.1));
@@ -468,24 +507,55 @@
             updateWaveformOverlay();
         }
 
+        // Event Listeners
         trimActionBtn.addEventListener('click', trimFile);
         resetSelectionBtn.addEventListener('click', resetSelection);
         clearAllBtn.addEventListener('click', clearAll);
         downloadBtn.addEventListener('click', downloadFile);
+        
         uploadArea.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) uploadFile(e.target.files[0]); });
-        uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.style.borderColor = '#3b82f6'; });
-        uploadArea.addEventListener('dragleave', (e) => { e.preventDefault(); uploadArea.style.borderColor = 'rgba(59, 130, 246, 0.5)'; });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) uploadFile(e.target.files[0]);
+        });
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#3b82f6';
+        });
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(59, 130, 246, 0.5)';
+        });
         uploadArea.addEventListener('drop', (e) => {
             e.preventDefault();
             const f = e.dataTransfer.files[0];
-            if (f && (f.type === 'audio/aac' || f.type === 'audio/mp4' || f.name.endsWith('.aac') || f.name.endsWith('.m4a'))) uploadFile(f);
-            else showToast('Please drop a valid AAC/M4A file', true);
+            if (f && (f.type === 'audio/aac' || f.type === 'audio/mp4' || f.name.toLowerCase().endsWith('.aac') || f.name.toLowerCase().endsWith('.m4a'))) {
+                uploadFile(f);
+            } else {
+                showToast('Please drop a valid AAC/M4A file', true);
+            }
         });
-        leftHandle.addEventListener('mousedown', (e) => { e.preventDefault(); isDraggingLeft = true; document.body.style.cursor = 'ew-resize'; });
-        rightHandle.addEventListener('mousedown', (e) => { e.preventDefault(); isDraggingRight = true; document.body.style.cursor = 'ew-resize'; });
-        leftHandle.addEventListener('touchstart', (e) => { e.preventDefault(); isDraggingLeft = true; }, { passive: false });
-        rightHandle.addEventListener('touchstart', (e) => { e.preventDefault(); isDraggingRight = true; }, { passive: false });
+        
+        leftHandle.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            isDraggingLeft = true;
+            document.body.style.cursor = 'ew-resize';
+        });
+        rightHandle.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            isDraggingRight = true;
+            document.body.style.cursor = 'ew-resize';
+        });
+        
+        leftHandle.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isDraggingLeft = true;
+        }, { passive: false });
+        rightHandle.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isDraggingRight = true;
+        }, { passive: false });
+        
         document.addEventListener('mousemove', (e) => {
             if (isDraggingLeft) updateTimeFromPosition(e.clientX, true);
             else if (isDraggingRight) updateTimeFromPosition(e.clientX, false);
@@ -496,8 +566,16 @@
                 else if (isDraggingRight) updateTimeFromPosition(e.touches[0].clientX, false);
             }
         });
-        document.addEventListener('mouseup', () => { isDraggingLeft = false; isDraggingRight = false; document.body.style.cursor = ''; });
-        document.addEventListener('touchend', () => { isDraggingLeft = false; isDraggingRight = false; });
+        document.addEventListener('mouseup', () => {
+            isDraggingLeft = false;
+            isDraggingRight = false;
+            document.body.style.cursor = '';
+        });
+        document.addEventListener('touchend', () => {
+            isDraggingLeft = false;
+            isDraggingRight = false;
+        });
+        
         createTimeTooltip();
         console.log('AAC Trimmer ready - Click on waveform to set start time');
     </script>
