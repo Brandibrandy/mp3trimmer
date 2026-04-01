@@ -17,6 +17,7 @@ import java.util.logging.Logger;
 
 public class TrimServlet extends HttpServlet {
     private static final Logger logger = Logger.getLogger(TrimServlet.class.getName());
+    private static final double EPSILON = 0.0001; // Small tolerance for floating point comparisons
     
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) 
@@ -51,26 +52,62 @@ public class TrimServlet extends HttpServlet {
             double startSeconds = Double.parseDouble(startParam);
             double endSeconds = (endParam != null && !endParam.isEmpty()) ? Double.parseDouble(endParam) : -1;
             
-            // Validate times
+            double duration = audioInfo.getDuration();
+            
+            logger.info("Trim request - Start: " + startSeconds + ", End: " + endSeconds + ", Duration: " + duration);
+            
+            // Validate times with tolerance for floating point precision
             if (startSeconds < 0) {
                 JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("Start time cannot be negative"));
                 return;
             }
             
+            // Handle floating point precision for end time
             if (endSeconds > 0 && endSeconds <= startSeconds) {
                 JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("End time must be greater than start time"));
                 return;
             }
             
-            if (startSeconds >= audioInfo.getDuration()) {
+            // Allow start time to be up to duration (with tolerance)
+            if (startSeconds > duration + EPSILON) {
                 JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("Start time exceeds audio duration"));
                 return;
             }
             
-            if (endSeconds > audioInfo.getDuration()) {
-                JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("End time exceeds audio duration"));
+            // Clamp start time to duration if within tolerance
+            if (startSeconds > duration - EPSILON && startSeconds <= duration + EPSILON) {
+                startSeconds = duration;
+                logger.info("Adjusted start time to duration: " + startSeconds);
+            }
+            
+            // Handle end time with tolerance
+            if (endSeconds > 0) {
+                if (endSeconds > duration + EPSILON) {
+                    // If end time is slightly over duration, clamp it to duration
+                    if (endSeconds <= duration + 0.01) {
+                        endSeconds = duration;
+                        logger.info("Adjusted end time to duration: " + endSeconds);
+                    } else {
+                        JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("End time exceeds audio duration"));
+                        return;
+                    }
+                }
+            } else {
+                // If no end time provided, use full duration
+                endSeconds = duration;
+            }
+            
+            // Final validation with adjusted values
+            if (startSeconds >= endSeconds) {
+                JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("Start time must be less than end time"));
                 return;
             }
+            
+            // Ensure we have valid values
+            if (startSeconds < 0) startSeconds = 0;
+            if (endSeconds > duration) endSeconds = duration;
+            
+            logger.info("Adjusted trim request - Start: " + startSeconds + ", End: " + endSeconds + ", Duration: " + duration);
             
             // Trim the file
             String trimmedFilePath = FileUtil.getTrimmedFilePath(audioInfo.getFileId());
@@ -102,7 +139,7 @@ public class TrimServlet extends HttpServlet {
                     JsonUtil.sendJsonResponse(out, JsonUtil.trimSuccessResponse());
                     logger.info("File trimmed successfully with re-encoding");
                 } else {
-                    JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("Failed to trim MP3 file. Please try again."));
+                    JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("Failed to trim audio file. Please try again."));
                 }
             }
             
