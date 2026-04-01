@@ -308,7 +308,8 @@
                 normalize: true,
                 barWidth: 2,
                 barGap: 1,
-                barRadius: 3
+                barRadius: 3,
+                interact: true
             });
             wavesurfer.load(url);
             
@@ -323,7 +324,7 @@
             });
             
             // CRITICAL: Handle click on waveform to set start time
-            wavesurfer.on('click', () => {
+            wavesurfer.on('click', (relativeX, absoluteX) => {
                 const clickedTime = wavesurfer.getCurrentTime();
                 console.log('Waveform clicked at:', clickedTime);
                 
@@ -392,7 +393,8 @@
 
         function trimFile() {
             console.log('=== TRIM BUTTON CLICKED ===');
-            console.log('Start:', startTime, 'End:', endTime);
+            console.log('Start time seconds:', startTime);
+            console.log('End time seconds:', endTime);
             
             if (startTime >= endTime) {
                 showToast('Start time must be less than end time', true);
@@ -402,6 +404,9 @@
                 showToast('Invalid time selection', true);
                 return;
             }
+            
+            const params = `start=${startTime}&end=${endTime}`;
+            console.log('Sending to server:', params);
             
             showProgress(true, 'Trimming...');
             const xhr = new XMLHttpRequest();
@@ -432,7 +437,7 @@
                 showProgress(false);
                 showToast('Network error', true);
             };
-            xhr.send(`start=${startTime}&end=${endTime}`);
+            xhr.send(params);
         }
 
         function downloadFile() {
