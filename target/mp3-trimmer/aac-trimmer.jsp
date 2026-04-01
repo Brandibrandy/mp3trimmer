@@ -120,7 +120,11 @@
                 </div>
             </div>
             <div class="audio-player">
-                <audio id="audioPlayer" controls style="width: 100%;"></audio>
+                <audio id="audioPlayer" controls style="width: 100%;">
+                    <source src="" type="audio/mp4">
+                    <source src="" type="audio/aac">
+                    Your browser does not support the audio element.
+                </audio>
                 <div class="waveform-container" id="waveformContainer">
                     <div id="waveform"></div>
                     <div id="selectionOverlay" class="selection-overlay" style="display: none;"></div>
@@ -249,12 +253,10 @@
             const ct = audioPlayer.currentTime;
             let px = (ct / currentDuration) * rect.width;
             px = Math.max(0, Math.min(px, rect.width));
-            if (playbackCursor) {
-                playbackCursor.style.display = 'block';
-                playbackCursor.style.left = px + 'px';
-                showTimeTooltip(ct, rect.left + px, rect.top);
-                lastTooltipTime = ct;
-            }
+            playbackCursor.style.display = 'block';
+            playbackCursor.style.left = px + 'px';
+            showTimeTooltip(ct, rect.left + px, rect.top);
+            lastTooltipTime = ct;
         }
 
         function startCursorAnimation() {
@@ -374,26 +376,31 @@
                             currentDuration = res.duration;
                             startTime = 0;
                             endTime = currentDuration;
-                            
                             const reader = new FileReader();
                             reader.onload = function(e) {
                                 audioUrl = e.target.result;
                                 
-                                // Set audio source
-                                audioPlayer.src = audioUrl;
+                                // Set audio source - simpler approach
+                                const audioSources = audioPlayer.querySelectorAll('source');
+                                if (audioSources.length > 0) {
+                                    if (fileName.endsWith('.aac')) {
+                                        audioSources[1].src = audioUrl;
+                                    } else {
+                                        audioSources[0].src = audioUrl;
+                                    }
+                                }
+                                audioPlayer.load();
                                 
-                                // Initialize waveform with the same URL
+                                // Initialize waveform with the audio URL
                                 initWaveform(audioUrl);
                                 
                                 audioFileName.textContent = file.name;
                                 audioFileSize.textContent = (file.size / 1048576).toFixed(2) + ' MB';
                                 totalDurationSpan.textContent = formatSimpleTime(currentDuration);
-                                
                                 uploadCard.style.display = 'none';
                                 editorCard.style.display = 'block';
                                 showProgress(false);
                                 showToast('File loaded! Click on waveform to select region', false);
-                                
                                 setTimeout(() => updateWaveformOverlay(), 200);
                             };
                             reader.readAsDataURL(file);
@@ -499,10 +506,7 @@
         }
 
         function clearAll() {
-            if (wavesurfer) {
-                wavesurfer.destroy();
-                wavesurfer = null;
-            }
+            if (wavesurfer) wavesurfer.destroy();
             if (audioUrl) URL.revokeObjectURL(audioUrl);
             if (animationFrameId) cancelAnimationFrame(animationFrameId);
             const xhr = new XMLHttpRequest();
