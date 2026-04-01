@@ -120,11 +120,7 @@
                 </div>
             </div>
             <div class="audio-player">
-                <audio id="audioPlayer" controls style="width: 100%;">
-                    <source src="" type="audio/mp4">
-                    <source src="" type="audio/aac">
-                    Your browser does not support the audio element.
-                </audio>
+                <audio id="audioPlayer" controls style="width: 100%;"></audio>
                 <div class="waveform-container" id="waveformContainer">
                     <div id="waveform"></div>
                     <div id="selectionOverlay" class="selection-overlay" style="display: none;"></div>
@@ -247,16 +243,18 @@
         }
 
         function updatePlaybackCursor() {
-            if (!currentDuration) return;
+            if (!currentDuration || !wavesurfer) return;
             const rect = waveformDiv.getBoundingClientRect();
             if (rect.width <= 0) return;
             const ct = audioPlayer.currentTime;
             let px = (ct / currentDuration) * rect.width;
             px = Math.max(0, Math.min(px, rect.width));
-            playbackCursor.style.display = 'block';
-            playbackCursor.style.left = px + 'px';
-            showTimeTooltip(ct, rect.left + px, rect.top);
-            lastTooltipTime = ct;
+            if (playbackCursor) {
+                playbackCursor.style.display = 'block';
+                playbackCursor.style.left = px + 'px';
+                showTimeTooltip(ct, rect.left + px, rect.top);
+                lastTooltipTime = ct;
+            }
         }
 
         function startCursorAnimation() {
@@ -305,7 +303,10 @@
         }
 
         function initWaveform(url) {
-            if (wavesurfer) wavesurfer.destroy();
+            if (wavesurfer) {
+                wavesurfer.destroy();
+            }
+            
             wavesurfer = WaveSurfer.create({
                 container: '#waveform',
                 waveColor: 'rgba(59, 130, 246, 0.5)',
@@ -320,6 +321,7 @@
                 barRadius: 3,
                 interact: true
             });
+            
             wavesurfer.load(url);
             
             wavesurfer.on('ready', () => {
@@ -372,51 +374,26 @@
                             currentDuration = res.duration;
                             startTime = 0;
                             endTime = currentDuration;
+                            
                             const reader = new FileReader();
                             reader.onload = function(e) {
                                 audioUrl = e.target.result;
                                 
-                                // Clear existing sources and set up proper audio source
-                                audioPlayer.innerHTML = '';
-                                const source = document.createElement('source');
+                                // Set audio source
+                                audioPlayer.src = audioUrl;
                                 
-                                // Set correct MIME type based on file extension
-                                if (fileName.endsWith('.aac')) {
-                                    source.type = 'audio/aac';
-                                } else if (fileName.endsWith('.m4a')) {
-                                    source.type = 'audio/mp4';
-                                } else {
-                                    source.type = 'audio/mp4';
-                                }
-                                
-                                source.src = audioUrl;
-                                audioPlayer.appendChild(source);
-                                audioPlayer.load();
-                                
-                                // Add error handling for audio playback
-                                audioPlayer.onerror = function(e) {
-                                    console.log('Audio player error:', e);
-                                    if (audioPlayer.error) {
-                                        console.log('Error code:', audioPlayer.error.code);
-                                        if (audioPlayer.error.code === 4) {
-                                            showToast('Browser cannot play this format. Try Chrome/Firefox.', true);
-                                        }
-                                    }
-                                };
-                                
-                                audioPlayer.oncanplay = function() {
-                                    console.log('Audio can play now');
-                                    audioPlayer.volume = 0.8;
-                                };
-                                
+                                // Initialize waveform with the same URL
                                 initWaveform(audioUrl);
+                                
                                 audioFileName.textContent = file.name;
                                 audioFileSize.textContent = (file.size / 1048576).toFixed(2) + ' MB';
                                 totalDurationSpan.textContent = formatSimpleTime(currentDuration);
+                                
                                 uploadCard.style.display = 'none';
                                 editorCard.style.display = 'block';
                                 showProgress(false);
                                 showToast('File loaded! Click on waveform to select region', false);
+                                
                                 setTimeout(() => updateWaveformOverlay(), 200);
                             };
                             reader.readAsDataURL(file);
@@ -522,7 +499,10 @@
         }
 
         function clearAll() {
-            if (wavesurfer) wavesurfer.destroy();
+            if (wavesurfer) {
+                wavesurfer.destroy();
+                wavesurfer = null;
+            }
             if (audioUrl) URL.revokeObjectURL(audioUrl);
             if (animationFrameId) cancelAnimationFrame(animationFrameId);
             const xhr = new XMLHttpRequest();
