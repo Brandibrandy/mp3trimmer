@@ -120,7 +120,11 @@
                 </div>
             </div>
             <div class="audio-player">
-                <audio id="audioPlayer" controls style="width: 100%;"></audio>
+                <audio id="audioPlayer" controls style="width: 100%;">
+                    <source src="" type="audio/mp4">
+                    <source src="" type="audio/aac">
+                    Your browser does not support the audio element.
+                </audio>
                 <div class="waveform-container" id="waveformContainer">
                     <div id="waveform"></div>
                     <div id="selectionOverlay" class="selection-overlay" style="display: none;"></div>
@@ -265,7 +269,6 @@
         }
 
         function updateWaveformOverlay() {
-            // Ensure values are numbers
             startTime = Number(startTime);
             endTime = Number(endTime);
             if (isNaN(startTime)) startTime = 0;
@@ -345,7 +348,6 @@
         }
 
         function uploadFile(file) {
-            // Check file extension/type for AAC/M4A
             const fileName = file.name.toLowerCase();
             const isValid = file.type === 'audio/aac' || 
                            file.type === 'audio/mp4' || 
@@ -373,7 +375,40 @@
                             const reader = new FileReader();
                             reader.onload = function(e) {
                                 audioUrl = e.target.result;
-                                audioPlayer.src = audioUrl;
+                                
+                                // Clear existing sources and set up proper audio source
+                                audioPlayer.innerHTML = '';
+                                const source = document.createElement('source');
+                                
+                                // Set correct MIME type based on file extension
+                                if (fileName.endsWith('.aac')) {
+                                    source.type = 'audio/aac';
+                                } else if (fileName.endsWith('.m4a')) {
+                                    source.type = 'audio/mp4';
+                                } else {
+                                    source.type = 'audio/mp4';
+                                }
+                                
+                                source.src = audioUrl;
+                                audioPlayer.appendChild(source);
+                                audioPlayer.load();
+                                
+                                // Add error handling for audio playback
+                                audioPlayer.onerror = function(e) {
+                                    console.log('Audio player error:', e);
+                                    if (audioPlayer.error) {
+                                        console.log('Error code:', audioPlayer.error.code);
+                                        if (audioPlayer.error.code === 4) {
+                                            showToast('Browser cannot play this format. Try Chrome/Firefox.', true);
+                                        }
+                                    }
+                                };
+                                
+                                audioPlayer.oncanplay = function() {
+                                    console.log('Audio can play now');
+                                    audioPlayer.volume = 0.8;
+                                };
+                                
                                 initWaveform(audioUrl);
                                 audioFileName.textContent = file.name;
                                 audioFileSize.textContent = (file.size / 1048576).toFixed(2) + ' MB';
@@ -411,8 +446,8 @@
             const startVal = Number(startTime);
             const endVal = Number(endTime);
             
-            console.log('Start time (raw):', startTime, '-> parsed:', startVal);
-            console.log('End time (raw):', endTime, '-> parsed:', endVal);
+            console.log('Start time:', startVal);
+            console.log('End time:', endVal);
             console.log('Current duration:', currentDuration);
             
             if (isNaN(startVal) || isNaN(endVal)) {
