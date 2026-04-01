@@ -17,7 +17,7 @@ import java.util.logging.Logger;
 
 public class TrimServlet extends HttpServlet {
     private static final Logger logger = Logger.getLogger(TrimServlet.class.getName());
-    private static final double EPSILON = 0.001; // 1 millisecond tolerance for floating point
+    private static final double EPSILON = 0.5; // 0.5 second tolerance for out-of-range values
     
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) 
@@ -62,28 +62,18 @@ public class TrimServlet extends HttpServlet {
                 return;
             }
             
-            // Clamp start time if within tolerance of duration
+            // Clamp start time to duration
             if (startSeconds > duration) {
-                if (startSeconds - duration <= EPSILON) {
-                    startSeconds = duration;
-                    logger.info("Clamped start time to duration: " + startSeconds);
-                } else {
-                    JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("Start time exceeds audio duration"));
-                    return;
-                }
+                startSeconds = duration;
+                logger.info("Clamped start time to duration: " + startSeconds);
             }
             
-            // Handle end time
+            // Handle end time - AUTO-CLAMP TO DURATION
             if (endSeconds > 0) {
-                // Clamp end time if within tolerance of duration
+                // If end time is greater than duration, clamp it to duration
                 if (endSeconds > duration) {
-                    if (endSeconds - duration <= EPSILON) {
-                        endSeconds = duration;
-                        logger.info("Clamped end time to duration: " + endSeconds);
-                    } else {
-                        JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("End time exceeds audio duration"));
-                        return;
-                    }
+                    endSeconds = duration;
+                    logger.info("Auto-clamped end time to duration: " + endSeconds);
                 }
             } else {
                 // If no end time provided, use full duration
@@ -95,10 +85,6 @@ public class TrimServlet extends HttpServlet {
                 JsonUtil.sendJsonResponse(out, JsonUtil.errorResponse("End time must be greater than start time"));
                 return;
             }
-            
-            // Ensure bounds
-            if (startSeconds < 0) startSeconds = 0;
-            if (endSeconds > duration) endSeconds = duration;
             
             logger.info("Adjusted trim - Start: " + startSeconds + ", End: " + endSeconds);
             
