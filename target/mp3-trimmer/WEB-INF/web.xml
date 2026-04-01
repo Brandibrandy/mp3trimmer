@@ -229,6 +229,16 @@
         <url-pattern>/help</url-pattern>
     </servlet-mapping>
     
+
+    <servlet>
+    <servlet-name>HomePage</servlet-name>
+    <jsp-file>/index.jsp</jsp-file>
+</servlet>
+
+<servlet-mapping>
+    <servlet-name>HomePage</servlet-name>
+    <url-pattern>/audiotrimmer</url-pattern>
+</servlet-mapping>
     <!-- ==================== Session Configuration ==================== -->
     
     <session-config>
