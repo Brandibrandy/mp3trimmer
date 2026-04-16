@@ -1,0 +1,89 @@
+# ============================================
+# robots.txt for musictrim.online
+# Audio Trimmer Pro - Multi-Format Audio Editor
+# ============================================
+
+User-agent: *
+Allow: /
+
+# Allow all search engines to crawl all pages
+# Our tool is free and open to everyone
+
+# ============================================
+# Sitemap location
+# ============================================
+Sitemap: https://musictrim.online/sitemap.xml
+
+# ============================================
+# Crawl delay to be respectful to server
+# ============================================
+Crawl-delay: 1
+
+# ============================================
+# Disallow nothing - all pages are public
+# ============================================
+
+# ============================================
+# Specific rules for different bots
+# ============================================
+
+# Googlebot
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 0.5
+
+# Bingbot
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 1
+
+# Yahoo
+User-agent: Yahoo! Slurp
+Allow: /
+Crawl-delay: 1
+
+# DuckDuckGo
+User-agent: DuckDuckBot
+Allow: /
+Crawl-delay: 1
+
+# Baidu
+User-agent: Baiduspider
+Allow: /
+Crawl-delay: 2
+
+# Yandex
+User-agent: YandexBot
+Allow: /
+Crawl-delay: 1
+
+# ============================================
+# Block malicious bots (optional)
+# ============================================
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: MauiBot
+Disallow: /
+
+User-agent: Barkrowler
+Disallow: /
+
+# ============================================
+# Allow all other legitimate bots
+# ============================================
+User-agent: *
+Allow: /
+
+# ============================================
+# End of robots.txt
+# ============================================

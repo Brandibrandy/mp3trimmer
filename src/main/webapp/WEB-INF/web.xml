@@ -239,6 +239,31 @@
     <servlet-name>HomePage</servlet-name>
     <url-pattern>/audiotrimmer</url-pattern>
 </servlet-mapping>
+
+
+
+
+    <!-- ==================== Default Servlet for Static Files ==================== -->
+    
+    <servlet-mapping>
+        <servlet-name>default</servlet-name>
+        <url-pattern>*.txt</url-pattern>
+        <url-pattern>*.xml</url-pattern>
+        <url-pattern>*.css</url-pattern>
+        <url-pattern>*.js</url-pattern>
+        <url-pattern>*.png</url-pattern>
+        <url-pattern>*.jpg</url-pattern>
+        <url-pattern>*.jpeg</url-pattern>
+        <url-pattern>*.gif</url-pattern>
+        <url-pattern>*.ico</url-pattern>
+        <url-pattern>*.svg</url-pattern>
+        <url-pattern>*.webp</url-pattern>
+        <url-pattern>*.json</url-pattern>
+    </servlet-mapping>
+
+
+
+    
     <!-- ==================== Session Configuration ==================== -->
     
     <session-config>
