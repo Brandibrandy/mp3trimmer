@@ -187,7 +187,7 @@
             <div class="footer-section">
                 <h3>Quick Links</h3>
                 <ul class="footer-links">
-                    <li><a href="index.jsp"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="audiotrimmer"><i class="fas fa-home"></i> Home</a></li>
                     <li><a href="about"><i class="fas fa-building"></i> About Us</a></li>
                     <li><a href="contact"><i class="fas fa-envelope"></i> Contact</a></li>
                     <li><a href="faq"><i class="fas fa-question-circle"></i> FAQ</a></li>
