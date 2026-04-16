@@ -1,5 +1,5 @@
 # ============================================
-# robots.txt for musictrim.online
+# robots.txt for trimmusicfree.online
 # Audio Trimmer Pro - Multi-Format Audio Editor
 # ============================================
 
@@ -12,7 +12,7 @@ Allow: /
 # ============================================
 # Sitemap location
 # ============================================
-Sitemap: https://musictrim.online/sitemap.xml
+Sitemap: https://trimmusicfree.online/sitemap.xml
 
 # ============================================
 # Crawl delay to be respectful to server
