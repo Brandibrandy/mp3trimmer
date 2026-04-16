@@ -240,29 +240,33 @@
     <url-pattern>/audiotrimmer</url-pattern>
 </servlet-mapping>
 
-
-
-
-    <!-- ==================== Default Servlet for Static Files ==================== -->
-    
+   
+    <servlet>
+        <servlet-name>Sitemap</servlet-name>
+        <jsp-file>/sitemap.xml</jsp-file>
+    </servlet>
     <servlet-mapping>
-        <servlet-name>default</servlet-name>
-        <url-pattern>*.txt</url-pattern>
-        <url-pattern>*.xml</url-pattern>
-        <url-pattern>*.css</url-pattern>
-        <url-pattern>*.js</url-pattern>
-        <url-pattern>*.png</url-pattern>
-        <url-pattern>*.jpg</url-pattern>
-        <url-pattern>*.jpeg</url-pattern>
-        <url-pattern>*.gif</url-pattern>
-        <url-pattern>*.ico</url-pattern>
-        <url-pattern>*.svg</url-pattern>
-        <url-pattern>*.webp</url-pattern>
-        <url-pattern>*.json</url-pattern>
+        <servlet-name>Sitemap</servlet-name>
+        <url-pattern>/sitemap.xml</url-pattern>
     </servlet-mapping>
-
-
-
+    
+    <servlet>
+        <servlet-name>Robots</servlet-name>
+        <jsp-file>/robots.txt</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>Robots</servlet-name>
+        <url-pattern>/robots.txt</url-pattern>
+    </servlet-mapping>
+    
+    <servlet>
+        <servlet-name>AdsTxt</servlet-name>
+        <jsp-file>/ads.txt</jsp-file>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdsTxt</servlet-name>
+        <url-pattern>/ads.txt</url-pattern>
+    </servlet-mapping>
     
     <!-- ==================== Session Configuration ==================== -->
     
