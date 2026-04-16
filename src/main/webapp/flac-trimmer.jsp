@@ -74,7 +74,7 @@
                 <i class="fas fa-file-audio"></i>
                 <span>FLAC Trimmer Pro</span>
             </div>
-            <a href="index.jsp" class="back-link">
+            <a href="audiotrimmer" class="back-link">
                 <i class="fas fa-arrow-left"></i> Back to Formats
             </a>
         </div>
