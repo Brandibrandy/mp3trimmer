@@ -402,7 +402,7 @@
     <div class="hdr-inner">
 
         <!-- Logo -->
-        <a href="index.jsp" class="hdr-logo">
+        <a href="audiotrimmer" class="hdr-logo">
             <img src="logo.png" alt="Audio Trimmer Pro" class="hdr-logo-img"
                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
             <div class="hdr-logo-icon" style="display:none;">
@@ -414,7 +414,7 @@
         <!-- Desktop Nav -->
         <nav class="hdr-nav" aria-label="Main navigation">
 
-            <a href="index.jsp" class="hdr-link <%= currentPath.equals("/index.jsp") || currentPath.equals("/") ? "active" : "" %>">
+            <a href="audiotrimmer" class="hdr-link <%= currentPath.equals("/index.jsp") || currentPath.equals("/") ? "active" : "" %>">
                 <i class="fas fa-home"></i> Home
             </a>
 
@@ -541,7 +541,7 @@
 <!-- Mobile Drawer -->
 <div class="hdr-mobile" id="hdrMobile" aria-hidden="true">
 
-    <a href="index.jsp" class="mob-link <%= currentPath.equals("/index.jsp") || currentPath.equals("/") ? "active" : "" %>">
+    <a href="audiotrimmer" class="mob-link <%= currentPath.equals("/index.jsp") || currentPath.equals("/") ? "active" : "" %>">
         <i class="fas fa-home"></i> Home
     </a>
 
