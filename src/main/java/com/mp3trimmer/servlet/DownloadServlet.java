@@ -42,10 +42,15 @@ public class DownloadServlet extends HttpServlet {
         }
         
         // Set response headers
-        response.setContentType("audio/mpeg");
+        response.setContentType(FileUtil.getContentType(audioInfo.getFormatExtension()));
         response.setContentLengthLong(trimmedFile.length());
         
         String downloadFileName = "trimmed_" + audioInfo.getOriginalFileName();
+        if (!FileUtil.getFileExtension(downloadFileName).equals(audioInfo.getFormatExtension())) {
+            int extensionStart = downloadFileName.lastIndexOf('.');
+            if (extensionStart >= 0) downloadFileName = downloadFileName.substring(0, extensionStart);
+            downloadFileName += audioInfo.getFormatExtension();
+        }
         String encodedFileName = URLEncoder.encode(downloadFileName, "UTF-8")
                 .replaceAll("\\+", "%20");
         response.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" + encodedFileName);

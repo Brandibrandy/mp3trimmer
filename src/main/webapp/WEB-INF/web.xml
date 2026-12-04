@@ -7,6 +7,10 @@
 
     <display-name>Audio Trimmer Pro</display-name>
     <description>Professional audio trimming tool supporting MP3, AAC, WAV, FLAC, OGG, and M4A formats</description>
+
+    <listener>
+        <listener-class>com.mp3trimmer.service.AudioInfoCleanupListener</listener-class>
+    </listener>
     
     <!-- ==================== Servlet Declarations ==================== -->
     
@@ -57,52 +61,17 @@
     <!-- ==================== JSP Mappings - Trimmers ==================== -->
     
     <servlet>
-        <servlet-name>MP3Trimmer</servlet-name>
-        <jsp-file>/mp3-trimmer.jsp</jsp-file>
+        <servlet-name>AudioTrimmer</servlet-name>
+        <jsp-file>/audio-trimmer.jsp</jsp-file>
     </servlet>
-    <servlet>
-        <servlet-name>AACTrimmer</servlet-name>
-        <jsp-file>/aac-trimmer.jsp</jsp-file>
-    </servlet>
-    <servlet>
-        <servlet-name>WAVTrimmer</servlet-name>
-        <jsp-file>/wav-trimmer.jsp</jsp-file>
-    </servlet>
-    <servlet>
-        <servlet-name>FLACTrimmer</servlet-name>
-        <jsp-file>/flac-trimmer.jsp</jsp-file>
-    </servlet>
-    <servlet>
-        <servlet-name>OGGTrimmer</servlet-name>
-        <jsp-file>/ogg-trimmer.jsp</jsp-file>
-    </servlet>
-    <servlet>
-        <servlet-name>M4ATrimmer</servlet-name>
-        <jsp-file>/m4a-trimmer.jsp</jsp-file>
-    </servlet>
-    
     <servlet-mapping>
-        <servlet-name>MP3Trimmer</servlet-name>
+        <servlet-name>AudioTrimmer</servlet-name>
+        <url-pattern>/trimmer</url-pattern>
         <url-pattern>/mp3</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>AACTrimmer</servlet-name>
         <url-pattern>/aac</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>WAVTrimmer</servlet-name>
         <url-pattern>/wav</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>FLACTrimmer</servlet-name>
         <url-pattern>/flac</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>OGGTrimmer</servlet-name>
         <url-pattern>/ogg</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>M4ATrimmer</servlet-name>
         <url-pattern>/m4a</url-pattern>
     </servlet-mapping>
     
@@ -284,19 +253,7 @@
     <!-- ==================== Welcome File ==================== -->
     
     <welcome-file-list>
-        <welcome-file>/audiotrimmer</welcome-file>
+        <welcome-file>audiotrimmer</welcome-file>
     </welcome-file-list>
-    
-    <!-- ==================== Error Pages ==================== -->
-    
-    <error-page>
-        <error-code>404</error-code>
-        <location>/audiotrimmer</location>
-    </error-page>
-    
-    <error-page>
-        <error-code>500</error-code>
-        <location>/audiotrimmer</location>
-    </error-page>
     
 </web-app>

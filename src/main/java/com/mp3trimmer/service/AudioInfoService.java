@@ -75,24 +75,9 @@ public class AudioInfoService {
                 int hours = Integer.parseInt(matcher.group(1));
                 int minutes = Integer.parseInt(matcher.group(2));
                 int seconds = Integer.parseInt(matcher.group(3));
-                int millis = Integer.parseInt(matcher.group(4));
+                double fractionalSeconds = Double.parseDouble("0." + matcher.group(4));
                 
-                // Convert to seconds (handle different millisecond precision)
-                double duration = hours * 3600 + minutes * 60 + seconds + (millis / 1000.0);
-                logger.info("Duration detected: " + duration + " seconds for file: " + filePath);
-                return duration;
-            }
-            
-            // Try alternative pattern for different format
-            Pattern pattern2 = Pattern.compile("Duration:\\s*(\\d{2}):(\\d{2}):(\\d{2})\\.(\\d{2})");
-            Matcher matcher2 = pattern2.matcher(outputStr);
-            if (matcher2.find()) {
-                int hours = Integer.parseInt(matcher2.group(1));
-                int minutes = Integer.parseInt(matcher2.group(2));
-                int seconds = Integer.parseInt(matcher2.group(3));
-                int centiseconds = Integer.parseInt(matcher2.group(4));
-                
-                double duration = hours * 3600 + minutes * 60 + seconds + (centiseconds / 100.0);
+                double duration = hours * 3600 + minutes * 60 + seconds + fractionalSeconds;
                 logger.info("Duration detected: " + duration + " seconds for file: " + filePath);
                 return duration;
             }
@@ -113,7 +98,10 @@ public class AudioInfoService {
      */
     public static void storeAudioInfo(String sessionId, AudioInfo audioInfo) {
         if (sessionId != null && audioInfo != null) {
-            sessionMap.put(sessionId, audioInfo);
+            AudioInfo previous = sessionMap.put(sessionId, audioInfo);
+            if (previous != null && !java.util.Objects.equals(previous.getFileId(), audioInfo.getFileId())) {
+                FileUtil.cleanupFiles(previous.getFileId());
+            }
             logger.info("Stored audio info for session: " + sessionId);
         }
     }
@@ -152,8 +140,7 @@ public class AudioInfoService {
         
         for (String sessionId : sessionMap.keySet()) {
             AudioInfo info = sessionMap.get(sessionId);
-            if (info != null && info.isExpired()) {
-                sessionMap.remove(sessionId);
+            if (info != null && info.isExpired() && sessionMap.remove(sessionId, info)) {
                 FileUtil.cleanupFiles(info.getFileId());
                 cleanedCount++;
             }

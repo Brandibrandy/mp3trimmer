@@ -41,7 +41,7 @@ public class JsonUtil {
     public static String trimSuccessResponse() {
         ObjectNode response = objectMapper.createObjectNode();
         response.put("success", true);
-        response.put("message", "MP3 trimmed successfully");
+        response.put("message", "Audio trimmed successfully");
         return response.toString();
     }
     

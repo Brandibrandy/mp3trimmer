@@ -179,7 +179,7 @@
                 </div>
                 <p>Professional audio trimming tool supporting MP3, AAC, WAV, FLAC, OGG, and M4A formats. Free, fast, and secure.</p>
                 <div class="footer-badge">
-                    <i class="fas fa-shield-alt"></i> 100% Secure & Private
+                    <i class="fas fa-shield-alt"></i> Temporary files auto-delete
                 </div>
             </div>
 
@@ -194,16 +194,11 @@
                 </ul>
             </div>
 
-            <!-- Formats -->
+            <!-- Audio Trimmer -->
             <div class="footer-section">
-                <h3>Audio Formats</h3>
+                <h3>Audio Trimmer</h3>
                 <ul class="footer-links">
-                    <li><a href="mp3"><i class="fas fa-music" style="color: #10b981;"></i> MP3 Trimmer</a></li>
-                    <li><a href="aac"><i class="fas fa-headphones" style="color: #3b82f6;"></i> AAC Trimmer</a></li>
-                    <li><a href="wav"><i class="fas fa-compact-disc" style="color: #f59e0b;"></i> WAV Trimmer</a></li>
-                    <li><a href="flac"><i class="fas fa-star" style="color: #ef4444;"></i> FLAC Trimmer</a></li>
-                    <li><a href="ogg"><i class="fas fa-microphone-alt" style="color: #8b5cf6;"></i> OGG Trimmer</a></li>
-                    <li><a href="m4a"><i class="fab fa-apple" style="color: #ec4899;"></i> M4A Trimmer</a></li>
+                    <li><a href="trimmer"><i class="fas fa-wave-square" style="color: #75e0b0;"></i> Open Audio Trimmer</a></li>
                 </ul>
             </div>
 

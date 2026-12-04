@@ -136,7 +136,7 @@ public class AudioTrimService {
                 File outputFile = new File(outputPath);
                 if (outputFile.exists() && outputFile.length() > 0) {
                     logger.info("Output file size: " + outputFile.length() + " bytes");
-                    return true;
+                    return hasExpectedDuration(outputPath, duration);
                 } else {
                     logger.severe("Output file is empty or does not exist");
                     return false;
@@ -288,7 +288,7 @@ public class AudioTrimService {
                 File outputFile = new File(outputPath);
                 if (outputFile.exists() && outputFile.length() > 0) {
                     logger.info("Output file size: " + outputFile.length() + " bytes");
-                    return true;
+                    return hasExpectedDuration(outputPath, duration);
                 } else {
                     logger.severe("Output file is empty or does not exist");
                     return false;
@@ -304,5 +304,17 @@ public class AudioTrimService {
             e.printStackTrace();
             return false;
         }
+    }
+
+    private static boolean hasExpectedDuration(String outputPath, double expectedDuration) {
+        if (expectedDuration <= 0) return true;
+
+        double actualDuration = AudioInfoService.getAudioDuration(outputPath);
+        if (actualDuration <= 0 || Math.abs(actualDuration - expectedDuration) > 0.1) {
+            logger.warning("Trimmed duration mismatch for " + outputPath
+                    + ": expected " + expectedDuration + " seconds, got " + actualDuration);
+            return false;
+        }
+        return true;
     }
 }

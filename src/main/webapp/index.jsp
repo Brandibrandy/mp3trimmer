@@ -83,87 +83,42 @@
             margin-top: 0.25rem;
         }
 
-        /* Formats Grid */
-        .formats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
+        .tool-launch-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
             margin-bottom: 3rem;
-        }
-
-        .format-card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(20px);
+            padding: 2rem 2.25rem;
+            background: linear-gradient(120deg, rgba(16, 185, 129, 0.13), rgba(168, 85, 247, 0.09));
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 1.5rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 2rem;
-            text-align: center;
-            transition: all 0.3s;
-            cursor: pointer;
-            text-decoration: none;
-            display: block;
-            position: relative;
-            overflow: hidden;
         }
 
-        .format-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
-            transition: left 0.5s ease;
-        }
-
-        .format-card:hover::before {
-            left: 100%;
-        }
-
-        .format-card:hover {
-            transform: translateY(-5px);
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(168, 85, 247, 0.5);
-        }
-
-        .format-icon {
-            font-size: 4rem;
-            margin-bottom: 1rem;
-        }
-
-        .format-name {
-            font-size: 1.8rem;
+        .tool-launch-copy { max-width: 650px; }
+        .tool-launch-copy h2 { margin: 0 0 0.65rem; font-size: 1.55rem; }
+        .tool-launch-copy p { margin: 0; color: rgba(255, 255, 255, 0.7); line-height: 1.6; }
+        .tool-launch-formats { margin-top: 1rem; color: #b7f4d8; font-size: 0.85rem; }
+        .tool-launch-link {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            padding: 0.9rem 1.2rem;
+            color: #082319;
+            background: #75e0b0;
+            border-radius: 0.8rem;
             font-weight: 700;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(135deg, #fff, #a855f7);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
+            text-decoration: none;
+            transition: transform 0.2s, background 0.2s;
         }
 
-        .format-description {
-            color: rgba(255, 255, 255, 0.6);
-            font-size: 0.85rem;
-            margin-bottom: 1rem;
-            line-height: 1.5;
+        .tool-launch-link:hover { transform: translateY(-2px); background: #93ebc3; }
+        @media (max-width: 700px) {
+            .tool-launch-card { align-items: stretch; flex-direction: column; padding: 1.5rem; }
+            .tool-launch-link { width: 100%; }
         }
-
-        .format-badge {
-            display: inline-block;
-            background: rgba(168, 85, 247, 0.2);
-            padding: 0.25rem 0.75rem;
-            border-radius: 2rem;
-            font-size: 0.75rem;
-            color: #a855f7;
-        }
-
-        .format-card.mp3 { border-top: 3px solid #10b981; }
-        .format-card.aac { border-top: 3px solid #3b82f6; }
-        .format-card.wav { border-top: 3px solid #f59e0b; }
-        .format-card.flac { border-top: 3px solid #ef4444; }
-        .format-card.ogg { border-top: 3px solid #8b5cf6; }
-        .format-card.m4a { border-top: 3px solid #ec4899; }
 
         /* Features Section */
         .features-section {
@@ -377,10 +332,6 @@
             .hero-stats { gap: 1rem; }
             .stat-item { padding: 0.75rem 1rem; min-width: 90px; }
             .stat-number { font-size: 1.4rem; }
-            .formats-grid { grid-template-columns: 1fr; }
-            .format-card { padding: 1.5rem; }
-            .format-name { font-size: 1.4rem; }
-            .format-icon { font-size: 3rem; }
             .section-title { font-size: 1.5rem; }
             .cta-section { padding: 2rem; }
             .cta-section h2 { font-size: 1.5rem; }
@@ -392,12 +343,12 @@
     <div class="main-container">
         <!-- Hero Section -->
         <div class="hero">
-            <h1>Choose Your Audio Format</h1>
-            <p>Professional audio trimming for all popular formats | Powered by FFmpeg</p>
+            <h1>Audio trimming, made simple</h1>
+            <p>One polished workspace for precise cuts across all your favorite audio formats.</p>
             
             <div class="hero-stats">
                 <div class="stat-item">
-                    <div class="stat-number">6+</div>
+                    <div class="stat-number">6</div>
                     <div class="stat-label">Audio Formats</div>
                 </div>
                 <div class="stat-item">
@@ -409,61 +360,19 @@
                     <div class="stat-label">Auto Deletion</div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-number">100%</div>
-                    <div class="stat-label">Privacy Guaranteed</div>
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Sign-ups Required</div>
                 </div>
             </div>
         </div>
 
-        <!-- Formats Grid -->
-        <div class="formats-grid">
-            <!-- MP3 Card -->
-            <a href="mp3" class="format-card mp3">
-                <div class="format-icon">🎵</div>
-                <div class="format-name">MP3</div>
-                <div class="format-description">Most popular format · Good compression · Universal support</div>
-                <span class="format-badge">.mp3</span>
-            </a>
-
-            <!-- AAC Card -->
-            <a href="aac" class="format-card aac">
-                <div class="format-icon">🎧</div>
-                <div class="format-name">AAC</div>
-                <div class="format-description">Advanced Audio Coding · Better quality than MP3 · Apple compatible</div>
-                <span class="format-badge">.aac .m4a</span>
-            </a>
-
-            <!-- WAV Card -->
-            <a href="wav" class="format-card wav">
-                <div class="format-icon">💿</div>
-                <div class="format-name">WAV</div>
-                <div class="format-description">Uncompressed · Studio quality · Lossless</div>
-                <span class="format-badge">.wav</span>
-            </a>
-
-            <!-- FLAC Card -->
-            <a href="flac" class="format-card flac">
-                <div class="format-icon">✨</div>
-                <div class="format-name">FLAC</div>
-                <div class="format-description">Free Lossless · High quality · Compressed lossless</div>
-                <span class="format-badge">.flac</span>
-            </a>
-
-            <!-- OGG Card -->
-            <a href="ogg" class="format-card ogg">
-                <div class="format-icon">🎙️</div>
-                <div class="format-name">OGG Vorbis</div>
-                <div class="format-description">Open source · Great quality · Gaming & streaming</div>
-                <span class="format-badge">.ogg</span>
-            </a>
-
-            <!-- M4A Card -->
-            <a href="m4a" class="format-card m4a">
-                <div class="format-icon">🍎</div>
-                <div class="format-name">M4A</div>
-                <div class="format-description">MPEG-4 Audio · iTunes/Apple Music · AAC/ALAC</div>
-                <span class="format-badge">.m4a</span>
-            </a>
+        <div class="tool-launch-card">
+            <div class="tool-launch-copy">
+                <h2>One tool. Every supported format.</h2>
+                <p>Upload once, shape your selection on the waveform, and download without changing your original format.</p>
+                <div class="tool-launch-formats">MP3 · AAC · M4A · WAV · FLAC · OGG</div>
+            </div>
+            <a href="trimmer" class="tool-launch-link"><i class="fas fa-wave-square"></i> Open Audio Trimmer</a>
         </div>
 
         <!-- Features Section -->
@@ -477,13 +386,13 @@
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">🔒</div>
-                    <h3>100% Secure</h3>
-                    <p>Files are automatically deleted after 1 hour. No permanent storage. Your privacy matters.</p>
+                    <h3>Temporary Processing</h3>
+                    <p>Uploaded files are automatically removed after one hour and are not kept as permanent storage.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">🎧</div>
-                    <h3>Lossless Quality</h3>
-                    <p>Preserve original audio quality with smart trimming. No degradation.</p>
+                    <h3>Original Format</h3>
+                    <p>Your trimmed download stays in the same audio format as the file you uploaded.</p>
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon">🌍</div>
@@ -565,8 +474,8 @@
         <!-- CTA Section -->
         <div class="cta-section">
             <h2>Ready to Trim Your Audio?</h2>
-            <p>Choose your format above and start trimming in seconds. Free, fast, and secure.</p>
-            <a href="#formats" class="cta-button" onclick="document.querySelector('.formats-grid').scrollIntoView({behavior: 'smooth'}); return false;">
+            <p>Upload your audio and make a precise cut in one simple workspace.</p>
+            <a href="trimmer" class="cta-button">
                 <i class="fas fa-scissors"></i> Get Started Now
             </a>
         </div>
@@ -574,9 +483,9 @@
         <!-- Info Section -->
         <div class="info-section">
             <h3><i class="fas fa-info-circle"></i> About Multi-Format Support</h3>
-            <p>All trimming operations are powered by FFmpeg, the industry-standard multimedia framework. 
-               Your files are processed securely and automatically deleted after 1 hour. 
-               Supports up to 50MB files with lossless quality preservation.</p>
+            <p>All trimming operations are powered by FFmpeg, the industry-standard multimedia framework.
+               Your files are temporarily processed and automatically deleted after 1 hour.
+               Supports audio files up to 50MB while preserving their original format.</p>
         </div>
     </div>
 

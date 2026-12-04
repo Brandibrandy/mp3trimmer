@@ -8,6 +8,7 @@ public class AudioInfo implements Serializable {
     
     private String fileId;
     private String originalFileName;
+    private String formatExtension;
     private String originalFilePath;
     private String trimmedFilePath;
     private double duration; // in seconds
@@ -35,6 +36,14 @@ public class AudioInfo implements Serializable {
     
     public void setOriginalFileName(String originalFileName) {
         this.originalFileName = originalFileName;
+    }
+
+    public String getFormatExtension() {
+        return formatExtension;
+    }
+
+    public void setFormatExtension(String formatExtension) {
+        this.formatExtension = formatExtension;
     }
     
     public String getOriginalFilePath() {

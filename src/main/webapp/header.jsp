@@ -425,29 +425,9 @@
                     <i class="fas fa-chevron-down chevron"></i>
                 </button>
                 <div class="hdr-drop-menu" role="menu">
-                    <a href="mp3" class="hdr-drop-item" role="menuitem">
-                        <div class="di-icon" style="background:rgba(16,185,129,0.15);color:#10b981;"><i class="fas fa-music"></i></div>
-                        MP3 Trimmer
-                    </a>
-                    <a href="aac" class="hdr-drop-item" role="menuitem">
-                        <div class="di-icon" style="background:rgba(59,130,246,0.15);color:#3b82f6;"><i class="fas fa-headphones"></i></div>
-                        AAC Trimmer
-                    </a>
-                    <a href="wav" class="hdr-drop-item" role="menuitem">
-                        <div class="di-icon" style="background:rgba(245,158,11,0.15);color:#f59e0b;"><i class="fas fa-compact-disc"></i></div>
-                        WAV Trimmer
-                    </a>
-                    <a href="flac" class="hdr-drop-item" role="menuitem">
-                        <div class="di-icon" style="background:rgba(239,68,68,0.15);color:#ef4444;"><i class="fas fa-star"></i></div>
-                        FLAC Trimmer
-                    </a>
-                    <a href="ogg" class="hdr-drop-item" role="menuitem">
-                        <div class="di-icon" style="background:rgba(139,92,246,0.15);color:#8b5cf6;"><i class="fas fa-microphone-alt"></i></div>
-                        OGG Trimmer
-                    </a>
-                    <a href="m4a" class="hdr-drop-item" role="menuitem">
-                        <div class="di-icon" style="background:rgba(236,72,153,0.15);color:#ec4899;"><i class="fab fa-apple"></i></div>
-                        M4A Trimmer
+                    <a href="trimmer" class="hdr-drop-item" role="menuitem">
+                        <div class="di-icon" style="background:rgba(117,224,176,0.15);color:#75e0b0;"><i class="fas fa-wave-square"></i></div>
+                        Open Audio Trimmer
                     </a>
                     <div class="hdr-drop-divider"></div>
                     <a href="mp3-guide" class="hdr-drop-item" role="menuitem">
@@ -525,7 +505,7 @@
 
         <!-- Right: CTA + Burger -->
         <div class="hdr-right">
-            <a href="mp3" class="hdr-cta">
+            <a href="trimmer" class="hdr-cta">
                 <i class="fas fa-cut"></i> Trim Audio
             </a>
             <button class="hdr-burger" id="hdrBurger" aria-label="Toggle menu" aria-expanded="false">
@@ -552,23 +532,8 @@
             <i class="fas fa-chevron-down mob-chev"></i>
         </div>
         <div class="mob-section-body" id="mobFormatsBody">
-            <a href="mp3" class="mob-sub-item">
-                <div class="di-icon" style="background:rgba(16,185,129,0.15);color:#10b981;"><i class="fas fa-music"></i></div> MP3 Trimmer
-            </a>
-            <a href="aac" class="mob-sub-item">
-                <div class="di-icon" style="background:rgba(59,130,246,0.15);color:#3b82f6;"><i class="fas fa-headphones"></i></div> AAC Trimmer
-            </a>
-            <a href="wav" class="mob-sub-item">
-                <div class="di-icon" style="background:rgba(245,158,11,0.15);color:#f59e0b;"><i class="fas fa-compact-disc"></i></div> WAV Trimmer
-            </a>
-            <a href="flac" class="mob-sub-item">
-                <div class="di-icon" style="background:rgba(239,68,68,0.15);color:#ef4444;"><i class="fas fa-star"></i></div> FLAC Trimmer
-            </a>
-            <a href="ogg" class="mob-sub-item">
-                <div class="di-icon" style="background:rgba(139,92,246,0.15);color:#8b5cf6;"><i class="fas fa-microphone-alt"></i></div> OGG Trimmer
-            </a>
-            <a href="m4a" class="mob-sub-item">
-                <div class="di-icon" style="background:rgba(236,72,153,0.15);color:#ec4899;"><i class="fab fa-apple"></i></div> M4A Trimmer
+            <a href="trimmer" class="mob-sub-item">
+                <div class="di-icon" style="background:rgba(117,224,176,0.15);color:#75e0b0;"><i class="fas fa-wave-square"></i></div> Open Audio Trimmer
             </a>
             <div class="mob-divider"></div>
             <a href="mp3-guide" class="mob-sub-item">
@@ -631,7 +596,7 @@
     </div>
 
     <div class="mob-divider"></div>
-    <a href="mp3" class="mob-cta">
+    <a href="trimmer" class="mob-cta">
         <i class="fas fa-cut"></i> Trim Audio Free
     </a>
 

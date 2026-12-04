@@ -1,16 +1,14 @@
-# 🎵 MP3 Trimmer Web Application
+# AudioTrimmer Pro
 
-A professional web application that allows users to trim MP3 files directly in the browser using FFmpeg backend processing.
+A professional web application for trimming MP3, AAC, M4A, WAV, FLAC, and OGG audio in one workspace, powered by FFmpeg.
 
 ## ✨ Features
 
-- 📤 **Upload MP3 files** (up to 50MB)
-- ⏱️ **Display audio duration** automatically
-- ✂️ **Trim audio** with MM:SS time format
-- 📥 **Download trimmed MP3** files
-- 🗑️ **Auto-cleanup** after 1 hour
-- 🎨 **Modern responsive UI** with animations
-- ⚡ **AJAX-based** smooth user experience
+- 📤 **Upload six audio formats** (up to 50MB)
+- 🌊 **Preview a waveform** and select a region with handles or precise time controls
+- ✂️ **Trim and download** while keeping the source format
+- 🗑️ **Automatic temporary-file cleanup** after one hour
+- 📱 **Responsive, accessible workspace** for desktop and mobile
 - 🔒 **Session-based** file isolation
 
 ## 🚀 Quick Start
@@ -33,3 +31,18 @@ A professional web application that allows users to trim MP3 files directly in t
 #### macOS
 ```bash
 brew install ffmpeg
+```
+
+## Publish the Docker image
+
+The GitHub Actions workflow builds and tests the WAR, then builds and pushes
+`bmmtechs/mp3trimmer` whenever code is pushed. It publishes the branch name and
+commit SHA as tags, and publishes `latest` for the repository's default branch.
+Git tags are also published as image tags. You can run the workflow manually
+from the Actions tab as well.
+
+Before the first run, create a Docker Hub access token with permission to push
+images. In GitHub, open **Settings → Secrets and variables → Actions**, create a
+repository secret named `DOCKERHUB_TOKEN`, and set its value to that token. The
+workflow uses the Docker Hub account `bmmtechs` as the login username; the token
+is never written into the repository.

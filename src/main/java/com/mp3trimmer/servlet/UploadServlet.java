@@ -19,6 +19,7 @@ import java.io.PrintWriter;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.logging.Logger;
 
@@ -29,19 +30,6 @@ public class UploadServlet extends HttpServlet {
     // Supported audio formats - ALL formats
     private static final Set<String> SUPPORTED_EXTENSIONS = new HashSet<>(Arrays.asList(
         ".mp3", ".aac", ".m4a", ".wav", ".flac", ".ogg"
-    ));
-    
-    private static final Set<String> SUPPORTED_MIME_TYPES = new HashSet<>(Arrays.asList(
-        "audio/mpeg",           // MP3
-        "audio/aac",            // AAC
-        "audio/mp4",            // M4A
-        "audio/x-m4a",          // M4A alternative
-        "audio/wav",            // WAV
-        "audio/x-wav",          // WAV alternative
-        "audio/flac",           // FLAC
-        "audio/x-flac",         // FLAC alternative
-        "audio/ogg",            // OGG
-        "application/ogg"       // OGG alternative
     ));
     
     @Override
@@ -88,7 +76,7 @@ public class UploadServlet extends HttpServlet {
             
             // Validate file type - SUPPORT ALL FORMATS
             String fileName = uploadedFile.getName();
-            String fileExtension = getFileExtension(fileName).toLowerCase();
+            String fileExtension = FileUtil.getFileExtension(fileName);
             String mimeType = uploadedFile.getContentType();
             
             // Check if file extension is supported
@@ -96,7 +84,8 @@ public class UploadServlet extends HttpServlet {
             
             // Also check MIME type for additional validation
             if (!isSupported && mimeType != null) {
-                isSupported = SUPPORTED_MIME_TYPES.contains(mimeType.toLowerCase());
+                fileExtension = getExtensionForMimeType(mimeType);
+                isSupported = SUPPORTED_EXTENSIONS.contains(fileExtension);
             }
             
             if (!isSupported) {
@@ -112,7 +101,7 @@ public class UploadServlet extends HttpServlet {
             byte[] fileContent = uploadedFile.get();
             
             // Save file
-            String filePath = FileUtil.saveUploadedFile(fileContent, fileId);
+            String filePath = FileUtil.saveUploadedFile(fileContent, fileId, fileExtension);
             
             // Get audio duration
             double duration = AudioInfoService.getAudioDuration(filePath);
@@ -128,6 +117,7 @@ public class UploadServlet extends HttpServlet {
             AudioInfo audioInfo = new AudioInfo();
             audioInfo.setFileId(fileId);
             audioInfo.setOriginalFileName(fileName);
+            audioInfo.setFormatExtension(fileExtension);
             audioInfo.setOriginalFilePath(filePath);
             audioInfo.setDuration(duration);
             audioInfo.setFileSize(fileContent.length);
@@ -149,10 +139,19 @@ public class UploadServlet extends HttpServlet {
     /**
      * Extract file extension from filename
      */
-    private String getFileExtension(String fileName) {
-        if (fileName == null) return "";
-        int lastDot = fileName.lastIndexOf('.');
-        if (lastDot == -1) return "";
-        return fileName.substring(lastDot);
+    private String getExtensionForMimeType(String mimeType) {
+        switch (mimeType.toLowerCase(Locale.ROOT)) {
+            case "audio/mpeg": return ".mp3";
+            case "audio/aac": return ".aac";
+            case "audio/mp4":
+            case "audio/x-m4a": return ".m4a";
+            case "audio/wav":
+            case "audio/x-wav": return ".wav";
+            case "audio/flac":
+            case "audio/x-flac": return ".flac";
+            case "audio/ogg":
+            case "application/ogg": return ".ogg";
+            default: return "";
+        }
     }
 }

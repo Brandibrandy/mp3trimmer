@@ -89,7 +89,7 @@ public class TrimServlet extends HttpServlet {
             logger.info("Adjusted trim - Start: " + startSeconds + ", End: " + endSeconds);
             
             // Trim the file
-            String trimmedFilePath = FileUtil.getTrimmedFilePath(audioInfo.getFileId());
+            String trimmedFilePath = FileUtil.getTrimmedFilePath(audioInfo.getFileId(), audioInfo.getFormatExtension());
             boolean success = AudioTrimService.trimMp3(
                 audioInfo.getOriginalFilePath(),
                 trimmedFilePath,
