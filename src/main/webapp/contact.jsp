@@ -1,5 +1,4 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ include file="header.jsp" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -47,8 +46,10 @@
             .contact-grid { grid-template-columns: 1fr; }
         }
     </style>
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/site-theme.css">
 </head>
 <body>
+    <%@ include file="header.jsp" %>
     <div class="main-container">
         <div class="page-header">
             <h1>Contact Us</h1>
@@ -171,7 +172,7 @@
         }
         document.getElementById('contactForm')?.addEventListener('submit', function(e) {
             e.preventDefault();
-            alert('Thank you for your message! We\'ll get back to you soon.');
+            window.showAppMessage('Thank you for your message! We will get back to you soon.', 'success');
             this.reset();
         });
     </script>

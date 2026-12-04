@@ -1,5 +1,4 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ include file="header.jsp" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,8 +36,10 @@
             .policy-body.open { padding: 1rem; }
         }
     </style>
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/site-theme.css">
 </head>
 <body>
+    <%@ include file="header.jsp" %>
     <div class="main-container">
         <div class="page-header">
             <h1>Privacy Policy</h1>

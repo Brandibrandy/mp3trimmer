@@ -1,5 +1,4 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ include file="header.jsp" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -41,8 +40,10 @@
         .format-link { background: rgba(255, 255, 255, 0.03); padding: 1rem; border-radius: 1rem; text-align: center; text-decoration: none; transition: all 0.3s; color: white; display: block; }
         .format-link:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.08); }
     </style>
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/site-theme.css">
 </head>
 <body>
+    <%@ include file="header.jsp" %>
     <div class="main-container">
         <div class="hero">
             <i class="fas fa-microphone-alt" style="font-size: 4rem; color: #8b5cf6; margin-bottom: 1rem; display: inline-block;"></i>

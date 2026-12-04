@@ -1,5 +1,4 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ include file="header.jsp" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32,8 +31,10 @@
             .terms-card { padding: 1.5rem; }
         }
     </style>
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/site-theme.css">
 </head>
 <body>
+    <%@ include file="header.jsp" %>
     <div class="main-container">
         <div class="page-header">
             <h1>Terms of Service</h1>

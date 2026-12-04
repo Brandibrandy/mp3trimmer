@@ -1,5 +1,4 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ include file="header.jsp" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,8 +42,10 @@
             .stat-number { font-size: 1.8rem; }
         }
     </style>
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/site-theme.css">
 </head>
 <body>
+    <%@ include file="header.jsp" %>
     <div class="main-container">
         <div class="page-header">
             <h1>About Audio Trimmer Pro</h1>

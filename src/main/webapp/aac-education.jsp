@@ -1,5 +1,4 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ include file="header.jsp" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,8 +42,10 @@
             .content-grid { grid-template-columns: 1fr; }
         }
     </style>
+    <link rel="stylesheet" href="<%= request.getContextPath() %>/site-theme.css">
 </head>
 <body>
+    <%@ include file="header.jsp" %>
     <div class="main-container">
         <div class="hero">
             <i class="fas fa-headphones" style="font-size: 4rem; color: #3b82f6; margin-bottom: 1rem; display: inline-block;"></i>
