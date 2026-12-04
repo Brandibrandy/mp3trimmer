@@ -1,7 +1,5 @@
 package com.mp3trimmer.service;
 
-import com.mp3trimmer.model.AudioInfo;
-import com.mp3trimmer.util.FileUtil;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.util.concurrent.ConcurrentHashMap;
@@ -9,16 +7,18 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.mp3trimmer.model.AudioInfo;
+import com.mp3trimmer.util.FileUtil;
+
 public class AudioInfoService {
     private static final Logger logger = Logger.getLogger(AudioInfoService.class.getName());
     private static final ConcurrentHashMap<String, AudioInfo> sessionMap = new ConcurrentHashMap<>();
     
     // FFmpeg path
-    private static String ffmpegPath = null;
-    
+    private static final String FFMPEG_PATH = findFfmpegPath();
+
     static {
-        ffmpegPath = findFfmpegPath();
-        logger.info("FFmpeg path set to: " + ffmpegPath);
+        logger.log(java.util.logging.Level.INFO, "FFmpeg path set to: {0}", FFMPEG_PATH);
     }
     
     private static String findFfmpegPath() {
@@ -35,7 +35,7 @@ public class AudioInfoService {
                 Process process = Runtime.getRuntime().exec(path + " -version");
                 int exitCode = process.waitFor();
                 if (exitCode == 0) {
-                    logger.info("Found FFmpeg at: " + path);
+                    logger.log(java.util.logging.Level.INFO, "Found FFmpeg at: {0}", path);
                     return path;
                 }
             } catch (Exception e) {
@@ -50,7 +50,7 @@ public class AudioInfoService {
      */
     public static double getAudioDuration(String filePath) {
         try {
-            ProcessBuilder pb = new ProcessBuilder(ffmpegPath, "-i", filePath);
+            ProcessBuilder pb = new ProcessBuilder(FFMPEG_PATH, "-i", filePath);
             pb.redirectErrorStream(true);
             Process process = pb.start();
             
@@ -61,11 +61,12 @@ public class AudioInfoService {
                 output.append(line).append("\n");
             }
             
-            int exitCode = process.waitFor();
+            process.waitFor();
             
             // FFmpeg returns non-zero exit code when probing files, but still outputs duration
             String outputStr = output.toString();
-            logger.info("FFmpeg output for duration detection: " + outputStr.substring(0, Math.min(500, outputStr.length())));
+                logger.log(java.util.logging.Level.INFO, "FFmpeg output for duration detection: {0}",
+                    outputStr.substring(0, Math.min(500, outputStr.length())));
             
             // Look for duration pattern: Duration: 00:00:00.00 or Duration: 00:00:00.000000
             Pattern pattern = Pattern.compile("Duration:\\s*(\\d{2}):(\\d{2}):(\\d{2})\\.(\\d+)");
@@ -82,7 +83,7 @@ public class AudioInfoService {
                 return duration;
             }
             
-            logger.severe("Could not find duration in FFmpeg output for: " + filePath);
+            logger.log(java.util.logging.Level.SEVERE, "Could not find duration in FFmpeg output for: {0}", filePath);
             logger.severe("FFmpeg output: " + outputStr);
             return 0;
             
@@ -127,7 +128,7 @@ public class AudioInfoService {
         AudioInfo info = sessionMap.remove(sessionId);
         if (info != null) {
             FileUtil.cleanupFiles(info.getFileId());
-            logger.info("Removed audio info for session: " + sessionId);
+            logger.log(java.util.logging.Level.INFO, "Removed audio info for session: {0}", sessionId);
         }
     }
     
@@ -147,7 +148,7 @@ public class AudioInfoService {
         }
         
         if (cleanedCount > 0) {
-            logger.info("Cleaned up " + cleanedCount + " expired sessions");
+            logger.log(java.util.logging.Level.INFO, "Cleaned up {0} expired sessions", cleanedCount);
         }
         
         // Also cleanup old files

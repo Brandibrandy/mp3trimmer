@@ -1,11 +1,10 @@
-# Use Tomcat with JDK 11
-FROM tomcat:9.0-jdk11-openjdk
+# Use Tomcat with JDK 11 on Ubuntu 24.04
+FROM tomcat:9.0-jdk11-temurin-noble
 
-# Install FFmpeg and required dependencies
+# Install FFmpeg and its runtime dependencies
 RUN apt-get update && \
-    apt-get install -y \
+    apt-get install -y --no-install-recommends \
     ffmpeg \
-    libmp3lame-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Verify FFmpeg installation
